@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## v0.1.3
 
 ### Added
 - **Content-Creator Media Kit (`media/`)**: Original vector logo (`media/logo.svg`), `1280×640` social card, `1080×1920` vertical promo visual (`media/vertical-promo.png`), fact-checked summaries, 3 technical hooks, 15–30s short-form video script, social/community post drafts, and clean PII-free installer + CLI screenshots (`media/screenshots/`).
