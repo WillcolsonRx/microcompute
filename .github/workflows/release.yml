@@ -18,6 +18,15 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - name: Build Windows GUI Setup Installers
+        run: |
+          mkdir -p dist
+          VER="${GITHUB_REF_NAME#v}"
+          for ARCH in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=windows GOARCH=$ARCH go build -ldflags="-s -w -X main.version=$VER" -o cmd/microcompute-setup/payload/microcompute.exe ./cmd/microcompute
+            CGO_ENABLED=0 GOOS=windows GOARCH=$ARCH go build -tags embed_payload -ldflags="-s -w -H windowsgui -X main.version=$VER" -o "dist/microcompute-setup-${ARCH}.exe" ./cmd/microcompute-setup
+            rm -f cmd/microcompute-setup/payload/microcompute.exe
+          done
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v6
         with:
@@ -26,3 +35,8 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload Windows Setup Installers to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" dist/microcompute-setup-amd64.exe dist/microcompute-setup-arm64.exe --clobber

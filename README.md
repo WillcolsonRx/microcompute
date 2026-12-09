@@ -80,7 +80,9 @@ cd microcompute
 go build -ldflags="-s -w" -o microcompute ./cmd/microcompute
 ```
 
-**Prebuilt binaries:** Download archives from [GitHub Releases](https://github.com/WillcolsonRx/microcompute/releases) (published via GoReleaser on `v*` tags).
+**Windows GUI Setup Installer:** Download `microcompute-setup-amd64.exe` (or `arm64`) from [GitHub Releases](https://github.com/WillcolsonRx/microcompute/releases) — includes a native dark-mode setup wizard, automatic `PATH` configuration, optional SSH/Tailscale auto-discovery, Start Menu shortcut, PowerShell completion, and Windows *Apps & Features* uninstaller (`--silent` also supported).
+
+**Prebuilt archives (Linux / macOS / Windows):** Download `.tar.gz` / `.zip` archives from [GitHub Releases](https://github.com/WillcolsonRx/microcompute/releases).
 
 ### 2. Initialize & Register Devices
 
