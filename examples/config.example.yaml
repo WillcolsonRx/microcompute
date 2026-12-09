@@ -1,0 +1,22 @@
+version: 1
+defaults:
+  probe_timeout: 3s
+  exec_timeout: 30m
+  local_fallback: on-pre-exec-failure
+  min_speedup_ratio: 1.15
+  min_benefit: 500ms
+  allow_sensitive_inputs: false
+  tailscale_discovery: true
+devices:
+  desktop:
+    ssh:
+      - user@192.168.1.50
+      - user@desktop.tailnet.ts.net
+    work_dir: /tmp/microcompute-jobs
+    tags: [gpu, x86_64]
+    cost_weight: 1.0
+  mac-mini:
+    ssh:
+      - user@mac-mini.local
+    work_dir: /tmp/microcompute-jobs
+    tags: [arm64]

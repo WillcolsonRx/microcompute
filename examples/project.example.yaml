@@ -1,0 +1,10 @@
+version: 1
+devices:
+  - desktop
+workloads:
+  transcode:
+    command: ffmpeg -i input.mp4 output.mp4
+    inputs: [input.mp4]
+    outputs: [output.mp4]
+    requires_gpu: false
+    min_ram_gb: 2
