@@ -66,7 +66,7 @@ If moving the inputs and outputs takes longer than running locally—or fails yo
 
 ### 1. Install
 
-**Via `go install` (requires Go 1.25+):**
+**Via `go install` (requires Go 1.26+):**
 
 ```bash
 go install github.com/WillcolsonRx/microcompute/cmd/microcompute@latest
