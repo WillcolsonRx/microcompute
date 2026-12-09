@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Run GoReleaser
+      - name: Run GoReleaser (.tar.gz, .zip, .deb, .rpm, .apk)
         uses: goreleaser/goreleaser-action@v6
         with:
           distribution: goreleaser
@@ -35,8 +35,35 @@ jobs:
             CGO_ENABLED=0 GOOS=windows GOARCH=$ARCH go build -tags embed_payload -ldflags="-s -w -H windowsgui -X main.version=$VER" -o "setup-dist/microcompute-setup-${ARCH}.exe" ./cmd/microcompute-setup
             rm -f cmd/microcompute-setup/payload/microcompute.exe
           done
+          (cd setup-dist && sha256sum microcompute-setup-amd64.exe microcompute-setup-arm64.exe > checksums-windows-installers.txt)
       - name: Upload Windows Setup Installers to Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "${GITHUB_REF_NAME}" setup-dist/microcompute-setup-amd64.exe setup-dist/microcompute-setup-arm64.exe --clobber
+          gh release upload "${GITHUB_REF_NAME}" \
+            setup-dist/microcompute-setup-amd64.exe \
+            setup-dist/microcompute-setup-arm64.exe \
+            setup-dist/checksums-windows-installers.txt \
+            --clobber
+
+  macos-pkg:
+    needs: goreleaser
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build macOS Universal .pkg Installer
+        run: |
+          chmod +x scripts/build-macos-pkg.sh
+          ./scripts/build-macos-pkg.sh "${GITHUB_REF_NAME#v}"
+      - name: Upload macOS .pkg Installer to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          gh release upload "${GITHUB_REF_NAME}" \
+            "dist/microcompute_${VER}_darwin_universal.pkg" \
+            "dist/microcompute_${VER}_darwin_universal.pkg.sha256" \
+            --clobber

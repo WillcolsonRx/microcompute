@@ -39,6 +39,13 @@ func TestRunOfflineOnRepoFixture(t *testing.T) {
 	mustWrite("docs/sitemap.xml", "<urlset/>")
 	mustWrite("docs/robots.txt", "User-agent: *\n")
 	mustWrite("docs/llms.txt", "# MicroCompute\n")
+	mustWrite("packaging/README.md", "# Packages\n")
+	mustWrite("packaging/scoop/microcompute.json", "{}")
+	mustWrite("packaging/winget/WillcolsonRx.MicroCompute/WillcolsonRx.MicroCompute.yaml", "PackageIdentifier: WillcolsonRx.MicroCompute\n")
+	mustWrite("packaging/homebrew/Formula/microcompute.rb", "class Microcompute < Formula\nend\n")
+	mustWrite("packaging/aur/microcompute-bin/PKGBUILD", "pkgname=microcompute-bin\n")
+	mustWrite("scripts/build-macos-pkg.sh", "#!/usr/bin/env bash\n")
+	mustWrite(".goreleaser.yaml", "version: 2\n")
 
 	rep, err := Run(context.Background(), Options{RepoDir: dir, LiveAPI: false})
 	if err != nil {

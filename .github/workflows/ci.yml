@@ -25,3 +25,37 @@ jobs:
         run: go test -race -count=1 ./...
       - name: Build
         run: go build -ldflags="-s -w" ./cmd/microcompute
+
+  package-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build snapshot packages (.deb, .rpm, .apk, .tar.gz, .zip)
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --snapshot --clean
+      - name: Verify expected OS package formats exist
+        run: |
+          ls -lh dist/
+          test -n "$(find dist -maxdepth 1 -name '*.deb' -print -quit)"
+          test -n "$(find dist -maxdepth 1 -name '*.rpm' -print -quit)"
+          test -n "$(find dist -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$(find dist -maxdepth 1 -name '*.tar.gz' -print -quit)"
+          test -n "$(find dist -maxdepth 1 -name '*.zip' -print -quit)"
+      - name: Upload snapshot packages (7d retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-packages
+          path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.apk
+            dist/*.tar.gz
+            dist/*.zip
+            dist/checksums.txt
+          retention-days: 7

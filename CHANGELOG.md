@@ -4,7 +4,7 @@
 
 ### Added
 - **Content-Creator Media Kit (`media/`)**: Original vector logo (`media/logo.svg`), `1280×640` social card, `1080×1920` vertical promo visual (`media/vertical-promo.png`), fact-checked summaries, 3 technical hooks, 15–30s short-form video script, social/community post drafts, and clean PII-free installer + CLI screenshots (`media/screenshots/`).
-- **Machine-Readable Metadata**: `CITATION.cff`, `microcompute.metadata.json`, and Scoop manifest template (`packaging/scoop/microcompute.json` with verified `v0.1.2` SHA256 hashes).
+- **All-OS Packaging & Machine-Readable Metadata**: Added GoReleaser `nfpms` (`.deb`, `.rpm`, `.apk`), macOS universal `.pkg` builder (`scripts/build-macos-pkg.sh`), Winget manifests (`packaging/winget/`), Homebrew Formula (`packaging/homebrew/`), Arch AUR `PKGBUILD` (`packaging/aur/`), Scoop manifest (`packaging/scoop/`), CI snapshot package smoke test (`package-smoke`), `CITATION.cff`, and `microcompute.metadata.json`.
 - **Web Discoverability Site (`docs/`)**: Crawler-readable static landing page (`docs/index.html` with Open Graph, canonical link, and Schema.org `SoftwareApplication` JSON-LD), `docs/sitemap.xml`, `docs/robots.txt`, `docs/llms.txt`, and `.github/workflows/pages.yml`.
 - **Discovery Health Utility (`cmd/microcompute-audit`, `internal/discovery`)**: Automated local + optional read-only GitHub API discovery auditor, unit tests, and manual/weekly `.github/workflows/discovery-audit.yml`.
 - **Discoverability Documentation**: Updated `README.md` (Real-World Use Cases, direct creator/metadata links) and `DISCOVERY_REPORT.md`.

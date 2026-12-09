@@ -21,10 +21,45 @@ builds:
       - arm64
 
 archives:
-  - formats: [tar.gz]
+  - id: microcompute-archive
+    ids:
+      - microcompute
+    formats:
+      - tar.gz
     format_overrides:
       - goos: windows
-        formats: [zip]
+        formats:
+          - zip
+    files:
+      - README.md
+      - LICENSE
+      - THIRD_PARTY_NOTICES.md
+
+nfpms:
+  - id: microcompute-pkg
+    package_name: microcompute
+    ids:
+      - microcompute
+    homepage: https://willcolsonrx.github.io/microcompute/
+    maintainer: DhruvRx1719 <https://github.com/WillcolsonRx/microcompute>
+    description: |-
+      Your devices. One compute pool.
+      Cost-aware workload offloading across trusted machines over standard SSH and SFTP.
+    license: MIT
+    formats:
+      - deb
+      - rpm
+      - apk
+    bindir: /usr/bin
+    section: utils
+    priority: optional
+    contents:
+      - src: LICENSE
+        dst: /usr/share/licenses/microcompute/LICENSE
+      - src: THIRD_PARTY_NOTICES.md
+        dst: /usr/share/licenses/microcompute/THIRD_PARTY_NOTICES.md
+      - src: README.md
+        dst: /usr/share/doc/microcompute/README.md
 
 checksum:
   name_template: "checksums.txt"

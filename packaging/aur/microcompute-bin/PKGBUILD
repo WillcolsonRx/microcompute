@@ -1,0 +1,22 @@
+# Maintainer: DhruvRx1719 <https://github.com/WillcolsonRx/microcompute>
+pkgname=microcompute-bin
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Cost-aware workload offloading across your own devices over SSH and SFTP"
+arch=('x86_64' 'aarch64')
+url="https://willcolsonrx.github.io/microcompute/"
+license=('MIT')
+provides=('microcompute')
+conflicts=('microcompute')
+optdepends=('openssh: standard SSH connectivity' 'tailscale: optional mesh peer discovery')
+source_x86_64=("https://github.com/WillcolsonRx/microcompute/releases/download/v${pkgver}/microcompute_${pkgver}_linux_amd64.tar.gz")
+source_aarch64=("https://github.com/WillcolsonRx/microcompute/releases/download/v${pkgver}/microcompute_${pkgver}_linux_arm64.tar.gz")
+sha256sums_x86_64=('36c980e91b18c487d7c9b502fe17d3e328a0d71de7a37ce5a52a28d5bcd94a90')
+sha256sums_aarch64=('b3e8dbec1a238ca9e7234843d75556bf731dfa8dd95306b976bad9b5b3947ff2')
+
+package() {
+  install -Dm755 "${srcdir}/microcompute" "${pkgdir}/usr/bin/microcompute"
+  install -Dm644 "${srcdir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${srcdir}/THIRD_PARTY_NOTICES.md" "${pkgdir}/usr/share/licenses/${pkgname}/THIRD_PARTY_NOTICES.md"
+  install -Dm644 "${srcdir}/README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}

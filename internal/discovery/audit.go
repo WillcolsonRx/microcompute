@@ -142,6 +142,7 @@ func Run(ctx context.Context, opts Options) (Report, error) {
 	report.Checks = append(report.Checks, checkMediaKit(opts.RepoDir)...)
 	report.Checks = append(report.Checks, checkWebDocs(opts.RepoDir)...)
 	report.Checks = append(report.Checks, checkTrustAndLicense(opts.RepoDir)...)
+	report.Checks = append(report.Checks, checkPackaging(opts.RepoDir)...)
 
 	if opts.LiveAPI {
 		apiChecks, searchResults := checkGitHubAPI(ctx, opts)
@@ -552,6 +553,41 @@ func checkTrustAndLicense(repoDir string) []CheckResult {
 	}
 
 	return out
+}
+
+func checkPackaging(repoDir string) []CheckResult {
+	required := []string{
+		"packaging/README.md",
+		"packaging/scoop/microcompute.json",
+		"packaging/winget/WillcolsonRx.MicroCompute/WillcolsonRx.MicroCompute.yaml",
+		"packaging/homebrew/Formula/microcompute.rb",
+		"packaging/aur/microcompute-bin/PKGBUILD",
+		"scripts/build-macos-pkg.sh",
+		".goreleaser.yaml",
+	}
+	var missing []string
+	for _, rel := range required {
+		if _, err := os.Stat(filepath.Join(repoDir, filepath.FromSlash(rel))); err != nil {
+			missing = append(missing, rel)
+		}
+	}
+	if len(missing) > 0 {
+		return []CheckResult{{
+			ID:       "packaging.manifests",
+			Category: "distribution",
+			Title:    "Cross-OS packaging & manifests",
+			Status:   StatusFail,
+			Details:  "Missing packaging definitions: " + strings.Join(missing, ", "),
+			Action:   "Provide Windows (Winget/Scoop), macOS (Homebrew/.pkg script), and Linux (.goreleaser nfpms + AUR) packaging files.",
+		}}
+	}
+	return []CheckResult{{
+		ID:       "packaging.manifests",
+		Category: "distribution",
+		Title:    "Cross-OS packaging & manifests",
+		Status:   StatusPass,
+		Details:  fmt.Sprintf("All %d cross-platform OS packaging configs & manifests verified (Windows, macOS, Linux).", len(required)),
+	}}
 }
 
 func checkGitHubAPI(ctx context.Context, opts Options) ([]CheckResult, []QueryResult) {

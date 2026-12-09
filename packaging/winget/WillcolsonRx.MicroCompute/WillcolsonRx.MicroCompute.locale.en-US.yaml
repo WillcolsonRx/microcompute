@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: WillcolsonRx.MicroCompute
+PackageVersion: 0.1.2
+PackageLocale: en-US
+Publisher: DhruvRx1719
+PublisherUrl: https://github.com/WillcolsonRx/microcompute
+PublisherSupportUrl: https://github.com/WillcolsonRx/microcompute/issues
+PackageName: MicroCompute
+PackageUrl: https://willcolsonrx.github.io/microcompute/
+License: MIT
+LicenseUrl: https://github.com/WillcolsonRx/microcompute/blob/main/LICENSE
+ShortDescription: Cost-aware workload offloading across your own devices over SSH and SFTP.
+Description: >-
+  MicroCompute is a single-binary, agentless Go CLI that borrows CPU, RAM, and GPU
+  capacity from your own trusted computers over standard SSH and SFTP without Docker,
+  Kubernetes, or remote background daemons. It estimates connection, transfer, queue,
+  and execution cost against local runtime and stays local whenever network transfer dominates.
+Moniker: microcompute
+Tags:
+  - cli
+  - distributed-computing
+  - ssh
+  - sftp
+  - homelab
+  - self-hosted
+  - tailscale
+  - task-scheduler
+  - compute-offloading
+ReleaseNotesUrl: https://github.com/WillcolsonRx/microcompute/releases/tag/v0.1.2
+Documentations:
+  - DocumentLabel: Documentation & Architecture
+    DocumentUrl: https://github.com/WillcolsonRx/microcompute/blob/main/ARCHITECTURE.md
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

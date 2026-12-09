@@ -82,7 +82,13 @@ Download **`microcompute-setup-amd64.exe`** (or `arm64`) from [GitHub Releases](
 go install github.com/WillcolsonRx/microcompute/cmd/microcompute@latest
 ```
 
-**Prebuilt archives (Linux / macOS / Windows):** Download `.tar.gz` / `.zip` archives from [GitHub Releases](https://github.com/WillcolsonRx/microcompute/releases/latest) (verified Scoop manifest template also available at [packaging/scoop/microcompute.json](packaging/scoop/microcompute.json)).
+**OS Packages & Package Managers:** See [packaging/README.md](packaging/README.md) for full details across every OS:
+
+| OS | Available Packages & Manifests |
+| --- | --- |
+| **Windows (`amd64`, `arm64`)** | GUI Setup `.exe`, portable `.zip` ([Releases](https://github.com/WillcolsonRx/microcompute/releases/latest)), [Winget](packaging/winget/WillcolsonRx.MicroCompute/WillcolsonRx.MicroCompute.yaml), [Scoop](packaging/scoop/microcompute.json) |
+| **Linux (`amd64`, `arm64`)** | `.deb` (Debian/Ubuntu), `.rpm` (Fedora/RHEL), `.apk` (Alpine) via GoReleaser `nfpms` + CI artifacts, `.tar.gz`, [Arch AUR `PKGBUILD`](packaging/aur/microcompute-bin/PKGBUILD), [Homebrew](packaging/homebrew/Formula/microcompute.rb) |
+| **macOS (`amd64`, `arm64`)** | [Homebrew Formula](packaging/homebrew/Formula/microcompute.rb), Universal `.pkg` builder ([scripts/build-macos-pkg.sh](scripts/build-macos-pkg.sh)), `.tar.gz` |
 
 **Build from source:**
 
