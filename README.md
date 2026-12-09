@@ -1,14 +1,37 @@
+<div align="center">
+
 # MicroCompute
 
 **Your devices. One compute pool.**
+
+Borrow computing power from your own devices. MicroCompute intelligently decides where your workload should run.
 
 [![CI](https://github.com/WillcolsonRx/microcompute/actions/workflows/ci.yml/badge.svg)](https://github.com/WillcolsonRx/microcompute/actions/workflows/ci.yml)
 [![Go](https://img.shields.io/github/go-mod/go-version/WillcolsonRx/microcompute)](go.mod)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Borrow computing power from your own devices. MicroCompute intelligently decides where your workload should run.
+</div>
 
-MicroCompute is a single-binary, agentless Go CLI that lets you pool CPU, RAM, and GPU capacity across your own trusted machines over standard SSH and SFTP — without Docker, Kubernetes, databases, or background daemons.
+---
+
+MicroCompute is a single-binary (~7.2 MB), agentless Go CLI that pools CPU, RAM, and GPU capacity across your own trusted machines over standard SSH and SFTP — **without Docker, Kubernetes, databases, or remote background daemons**.
+
+<p align="center">
+  <img src="assets/demo.svg" alt="MicroCompute placement demo: offloading when faster, staying local when transfer overhead dominates" width="880"/>
+</p>
+
+## Contents
+
+- [Why MicroCompute?](#why-microcompute)
+- [Quick Start](#quick-start)
+- [Configuration & Presets](#configuration--presets)
+- [CLI Reference](#cli-reference)
+- [Architecture](#architecture)
+- [Measured Benchmarks](#measured-benchmarks)
+- [Security Model](#security-model)
+- [Troubleshooting](#troubleshooting)
+- [Verified Platforms & Honest Limitations](#verified-platforms--honest-limitations)
+- [Roadmap & Upstream Acknowledgements](#roadmap--upstream-acknowledgements)
 
 ---
 
@@ -18,39 +41,38 @@ Most remote execution tools (`ssh`, `rsync && ssh`, GNU Parallel, `rr`) answer *
 
 > *"Where can this particular workload finish most effectively, including the cost of moving it?"*
 
-Before offloading a command, MicroCompute profiles local and remote hardware, checks memory/GPU requirements and network characteristics, and evaluates:
+Before running a command, MicroCompute probes local and remote devices, checks memory/GPU constraints and network conditions, and compares total completion time:
 
 ```text
-Remote completion = Connect overhead + Input transfer + Queue delay + Estimated exec + Output transfer
+Remote total = Connect overhead + Input transfer + Queue delay + Estimated exec + Output transfer
 ```
 
-If network transfer or SSH startup overhead outweighs the compute speedup — or falls below your configured benefit thresholds — MicroCompute keeps the job **local**.
+If moving the inputs and outputs takes longer than running locally—or fails your configured speedup/benefit thresholds (`min_speedup_ratio: 1.15`, `min_benefit: 500ms`)—MicroCompute keeps the job **local** and explains why.
 
-### Why Existing Alternatives Fall Short
+### How It Compares
 
-| Tool | Limitation for Personal Compute Pooling |
-| --- | --- |
-| `rsync && ssh` | Always runs remotely; no cost model, no hardware profiling, no local/remote comparison |
-| GNU Parallel | GPLv3 Perl script; distributes across a host list without transfer-aware placement |
-| `Overv/outrun` | Python + Linux-only FUSE/chroot; often needs elevated privileges |
-| `rileyhilliard/rr` | Built for syncing entire codebases to test runners via `rsync` + `/bin/sh` (requires WSL on Windows); no placement cost model |
-| Kubernetes / BOINC | Heavyweight clusters, daemons, or volunteer servers — overkill for a laptop + desktop + Mac mini |
+| Tool | Cost-Aware Placement | Declared I/O Staging | Zero Remote Daemon | Native Windows + Unix |
+| --- | :---: | :---: | :---: | :---: |
+| **MicroCompute** | **Yes** | **Yes (SFTP)** | **Yes** | **Yes** |
+| `rsync && ssh` | No | Manual | Yes | Needs `rsync` (WSL) |
+| `rileyhilliard/rr` | No (first free host) | Whole tree sync | Yes | WSL required |
+| GNU Parallel (GPLv3) | No | Partial | Yes | Needs Perl + SSH |
+| `Overv/outrun` | No | FUSE proxy | No (FUSE/chroot) | Linux only |
+| Kubernetes / BOINC | Cluster / grid | Volume / workunit | No | Heavyweight |
 
 ---
 
 ## Quick Start
 
-### Install
+### 1. Install
 
-**Go Install (requires Go 1.25+):**
+**Via `go install` (requires Go 1.25+):**
 
 ```bash
 go install github.com/WillcolsonRx/microcompute/cmd/microcompute@latest
 ```
 
-**Prebuilt Binaries:** Download from [GitHub Releases](https://github.com/WillcolsonRx/microcompute/releases) (generated via GoReleaser when tagged).
-
-**Build from Source:**
+**Build from source:**
 
 ```bash
 git clone https://github.com/WillcolsonRx/microcompute.git
@@ -58,52 +80,113 @@ cd microcompute
 go build -ldflags="-s -w" -o microcompute ./cmd/microcompute
 ```
 
-### Usage
+**Prebuilt binaries:** Download archives from [GitHub Releases](https://github.com/WillcolsonRx/microcompute/releases) (published via GoReleaser on `v*` tags).
+
+### 2. Initialize & Register Devices
 
 ```bash
-# 1. Initialize ~/.microcompute/config.yaml
+# Create ~/.microcompute/config.yaml and scan ~/.ssh/config + Tailscale peers
 microcompute init
 
-# 2. Register a trusted remote machine over SSH
-microcompute device add desktop user@desktop
+# Or auto-register discovered SSH/Tailscale hosts right away
+microcompute init --auto-add
 
-# 3. Inspect live hardware & connectivity across your pool
+# Or add a device manually
+microcompute device add desktop user@desktop
+```
+
+### 3. Inspect, Benchmark, Plan, and Run
+
+```bash
+# Check hardware capabilities & connectivity across your pool
 microcompute devices
 microcompute doctor
 
-# 4. Benchmark CPU, SSH latency, and SFTP upload/download throughput
+# Measure local CPU score, SSH RTT, and SFTP upload/download throughput
 microcompute benchmark
 
-# 5. Dry-run placement (no remote side effects)
+# Dry-run placement without modifying remote state
 microcompute plan --input video.mp4 --output result.mp4 -- ffmpeg -i video.mp4 result.mp4
 
-# 6. Execute with intelligent placement, declared I/O staging, and live output
+# Execute with automatic placement, SFTP staging/retrieval, and explanation
 microcompute run --input video.mp4 --output result.mp4 --explain -- ffmpeg -i video.mp4 result.mp4
 
-# Force local or pin a specific device
+# Force local execution or pin a specific remote device
 microcompute run --local -- python script.py
 microcompute run --device desktop -- make build
 
-# Inspect execution history & savings
+# Review execution history and transfer/compute breakdown
 microcompute stats
 ```
 
-### Project Presets (`.microcompute.yaml`) & Shell Completions
+---
 
-Commit a `.microcompute.yaml` (see [examples/project.example.yaml](examples/project.example.yaml)) to define reusable presets and device allowlists, then run by preset name:
+## Configuration & Presets
+
+### Global Config (`~/.microcompute/config.yaml`)
+
+```yaml
+version: 1
+defaults:
+  probe_timeout: 3s
+  exec_timeout: 30m
+  local_fallback: on-pre-exec-failure   # never | on-pre-exec-failure | always
+  min_speedup_ratio: 1.15
+  min_benefit: 500ms
+  allow_sensitive_inputs: false
+  tailscale_discovery: true
+devices:
+  desktop:
+    ssh:
+      - user@192.168.1.50              # LAN tried first
+      - user@desktop.tailnet.ts.net    # Tailscale fallback
+    work_dir: /tmp/microcompute-jobs
+    tags: [gpu, x86_64]
+    cost_weight: 1.0
+```
+
+See [examples/config.example.yaml](examples/config.example.yaml). Override locations with `MICROCOMPUTE_HOME` or `MICROCOMPUTE_CONFIG`.
+
+### Project Presets (`.microcompute.yaml`)
+
+Commit a `.microcompute.yaml` (see [examples/project.example.yaml](examples/project.example.yaml)) in a repository to define repeatable workloads and device allowlists:
+
+```yaml
+version: 1
+devices: [desktop]
+workloads:
+  transcode:
+    command: ffmpeg -i input.mp4 output.mp4
+    inputs: [input.mp4]
+    outputs: [output.mp4]
+    min_ram_gb: 2
+```
+
+Then run by preset name:
 
 ```bash
 microcompute plan transcode
 microcompute run --explain transcode
 ```
 
-Generate shell autocompletion scripts (`bash`, `zsh`, `fish`, `powershell`):
+---
 
-```bash
-microcompute completion bash > /etc/bash_completion.d/microcompute
-```
+## CLI Reference
 
-Add `--json` to any command for machine-readable output (ideal for AI coding agents and automation scripts).
+| Command | Purpose |
+| --- | --- |
+| `microcompute init [--auto-add] [--no-discover]` | Initialize config and scan `~/.ssh/config` & Tailscale peers |
+| `microcompute device add <name> <user@host>` | Register a remote device (or `--local`) |
+| `microcompute device remove <name>` | Remove a registered device |
+| `microcompute devices` | Probe and display local + remote CPU, free RAM, GPU, and RTT |
+| `microcompute doctor` | Diagnose config, `known_hosts`, local profiler, SSH, and SFTP |
+| `microcompute benchmark [--device name]` | Measure CPU ops/s, SSH latency, and SFTP throughput |
+| `microcompute plan [flags] -- <cmd...>` | Dry-run cost model and placement explanation |
+| `microcompute run [flags] -- <cmd...>` | Stage declared inputs, execute on chosen device, retrieve outputs |
+| `microcompute stats [--limit N]` | Show execution history, fallbacks, and stored benchmarks |
+| `microcompute completion [bash\|zsh\|fish\|powershell]` | Generate shell autocompletion scripts |
+
+> **AI Agents & Scripting:** Pass `--json` to any command (`plan`, `run`, `devices`, `doctor`, `benchmark`, `stats`) for structured JSON output. In `run --json`, child stdout/stderr stream to `stderr` so `stdout` stays valid JSON.
 
 ---
 
@@ -123,64 +206,67 @@ flowchart LR
     Pull --> Hist
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for package boundaries and cost-model details.
+Deep dive into packages, cost formulas, and trust boundaries: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ---
 
-## Measured Benchmarks (Loopback & Windows Local)
+## Measured Benchmarks
 
-- **Stripped binary size (`windows/amd64`):** 7,574,528 bytes (~7.22 MB)
-- **Active memory (`microcompute benchmark`):** 8.64 MB working set
-- **Warm CLI startup:** 24.4 – 56.3 ms (median 27.8 ms)
-- **Placement scheduler overhead (`BenchmarkDecide-8`):** 3.38 µs/op
-- **Local hardware profiler (`BenchmarkLocalProfiler-8`):** 164.0 ms/op
+Observed on `11th Gen Intel Core i5-1155G7 @ 2.50GHz` (`windows/amd64`, `go1.27.4`, `CGO_ENABLED=0`) and an in-process localhost SSH+SFTP test endpoint:
 
-Full measurements and methodology: [BENCHMARKS.md](BENCHMARKS.md).
+| Metric | Observed Measurement |
+| --- | --- |
+| Stripped binary size (`windows/amd64`) | **7,574,528 bytes (~7.22 MB)** (`linux/amd64`: 6.84 MB, `darwin/arm64`: 6.54 MB) |
+| Active / peak working set (`benchmark`) | **8.64 MB** |
+| Warm CLI startup (`version`, 5 runs) | **24.4 – 56.3 ms** (median **27.8 ms**) |
+| Placement scheduler (`BenchmarkDecide-8`) | **3,380 ns/op** (`1,224 B/op`, `21 allocs/op`) |
+| Local hardware profiler (`BenchmarkLocalProfiler-8`) | **164.0 ms/op** (reduced from 388.7 ms via concurrent sub-probes) |
+| Loopback SSH+SFTP 1 MiB round-trip | **324.3 ms/op** (~6.2 MB/s bidirectional encrypted loopback) |
 
----
-
-## Verified Platforms
-
-- **Executed & verified:** `windows/amd64` (unit tests, CLI, and localhost SSH+SFTP integration suite).
-- **Cross-compiled (untested on target hosts):** `linux/amd64`, `darwin/arm64` (automated CI runs on Ubuntu, macOS, and Windows in [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+Full methodology and placement proof scenarios: [BENCHMARKS.md](BENCHMARKS.md).
 
 ---
 
 ## Security Model
 
-- Enforces OpenSSH `known_hosts` host-key verification by default (no silent `InsecureIgnoreHostKey`).
-- Rejects path traversal (`..`, symlink escapes) on both `--input` and `--output` paths.
-- Blocks sensitive files (`.ssh`, `.aws`, `.gnupg`, `.kube`, `.env*`, private keys) unless `--allow-sensitive` is explicitly passed.
-- Stages only declared inputs into an isolated per-job remote directory and cleans it up afterward.
-- Quotes every remote argument via `ShellQuote`; executes local commands directly without a shell.
-- Falls back to local **only** on pre-execution failures (`connect` / `stage`); never blindly re-runs a command locally after remote execution has started.
+- **Strict SSH host-key verification:** Uses OpenSSH `~/.ssh/known_hosts` by default (rejects unknown or mismatched host keys).
+- **Path confinement:** Rejects `..` traversal, NUL bytes, and symlink escapes on all `--input` and `--output` paths; writes retrieved outputs atomically.
+- **Sensitive-file guard:** Blocks `.ssh`, `.aws`, `.gnupg`, `.kube`, `.git`, `.env*`, and private key extensions unless `--allow-sensitive` is explicitly passed.
+- **Shell-injection resistance:** Remote arguments are individually quoted with `ShellQuote` inside an isolated temporary job directory; local commands invoke `os/exec` directly without a shell.
+- **Safe fallback semantics:** Falls back to local **only** on pre-execution failures (`connect` / `stage`). Once remote execution starts, MicroCompute never silently re-runs locally to avoid duplicate side effects.
 
-See [SECURITY.md](SECURITY.md) for the full threat model.
-
----
-
-## Honest Limitations
-
-- Designed for **trusted personal devices** over SSH/SFTP, not untrusted multi-tenant sandboxing.
-- Remote hardware probing currently uses POSIX shell commands (Linux/macOS remotes); Windows remotes running OpenSSH without a POSIX shell are not probed automatically yet.
-- Multi-machine physical LAN/WAN benchmarks were not run in this environment; remote execution was verified against an in-process SSH + SFTP server over `127.0.0.1`.
-- Optional `tailscale` discovery relies on `tailscale status --json` when installed and was unit-tested with captured JSON fixtures rather than a live tailnet.
-- `go test -race` requires CGO/`gcc`, which was unavailable on the local Windows build host (configured in Linux/macOS CI).
+See [SECURITY.md](SECURITY.md) for the complete threat model.
 
 ---
 
-## Roadmap
+## Troubleshooting
 
-- **Implemented (P0 + P1):** Device registration, SSH/SFTP execution, local/remote CPU/RAM/GPU profiling, cost-based placement with hysteresis, declared I/O staging/retrieval, `plan` dry-run, safe pre-exec fallback, `doctor`, `benchmark`, `stats`, `--json` output, and optional Tailscale peer discovery/transport classification.
-- **Planned (P2):** Peer-to-peer content-addressed result caching, WASM execution capsules, battery/thermal-aware scheduling, Wake-on-LAN integration, and SDK/MCP bindings.
+- **`knownhosts: key is unknown` / host-key mismatch:** MicroCompute never disables host-key verification automatically. Connect once manually (`ssh user@host`) or run `ssh-keyscan <host> >> ~/.ssh/known_hosts` to record the trusted key, then re-run `microcompute doctor`.
+- **`Couldn't start SFTP subsystem`:** Verify `Subsystem sftp` is enabled in the remote host's `/etc/ssh/sshd_config` and the remote user can write to `work_dir` (default `/tmp/microcompute-jobs`).
+- **`refusing to transfer sensitive path`:** By design, credential files like `.env` or `*.pem` are blocked from remote staging. Pass `--allow-sensitive` only if you intentionally want to upload that file to your trusted remote host.
+- **Workloads stay local unexpectedly:** Run `microcompute benchmark` first so the scheduler uses measured SFTP bandwidth and CPU scores instead of conservative cold-start estimates, or inspect the cost breakdown with `microcompute plan --explain -- <cmd>`.
 
 ---
 
-## Upstream Acknowledgements
+## Verified Platforms & Honest Limitations
 
-MicroCompute builds on and preserves attribution for:
-- [`rileyhilliard/rr`](https://github.com/rileyhilliard/rr) (MIT) — native Go SSH client, `known_hosts` verification, `ssh_config` resolution, error formatting, and shell quoting.
+- **Executed & verified:** `windows/amd64` (unit tests, CLI workflows, and real localhost SSH+SFTP+`known_hosts` end-to-end integration tests).
+- **Cross-compiled only:** `linux/amd64` and `darwin/arm64` binaries built cleanly; Linux/macOS runtime + `go test -race` are configured in [CI](.github/workflows/ci.yml).
+- **Current scope limits:**
+  - Remote hardware probing uses POSIX shell commands (Linux/macOS remotes); Windows SSH remotes without a POSIX shell are not probed automatically yet.
+  - Multi-machine physical LAN/Tailscale benchmarks have not yet been recorded on separate physical hosts (remote integration tests ran over `127.0.0.1` loopback).
+  - Tailscale discovery (`tailscale status --json`) was tested via fixture parsing rather than a live tailnet.
+
+---
+
+## Roadmap & Upstream Acknowledgements
+
+- **Implemented (P0 + P1):** Device registration & SSH/Tailscale discovery, SSH/SFTP execution, local/remote CPU/RAM/GPU profiling, cost-based placement with hysteresis, declared I/O staging/retrieval, `plan` dry-run, `.microcompute.yaml` presets, safe pre-exec fallback, `doctor`, `benchmark`, `stats`, shell completions, and `--json` output.
+- **Planned (P2):** Content-addressed result caching, WASM execution capsules, battery/thermal-aware scheduling, Wake-on-LAN integration, and SDK/MCP bindings.
+
+MicroCompute preserves attribution for its upstream foundations:
+- [`rileyhilliard/rr`](https://github.com/rileyhilliard/rr) (MIT, Copyright (c) 2025 Riley Hilliard) — native Go SSH client, `known_hosts` verification, `ssh_config` resolution, error formatting, and shell quoting.
 - [`shirou/gopsutil`](https://github.com/shirou/gopsutil) (BSD-3-Clause) — cross-platform local hardware profiling.
 - [`pkg/sftp`](https://github.com/pkg/sftp) (BSD-2-Clause) — pure-Go SFTP transport.
 
-See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+See [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
