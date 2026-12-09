@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 
 PackageIdentifier: WillcolsonRx.MicroCompute
-PackageVersion: 0.1.2
+PackageVersion: 0.1.3
 PackageLocale: en-US
 Publisher: DhruvRx1719
 PublisherUrl: https://github.com/WillcolsonRx/microcompute
@@ -27,7 +27,7 @@ Tags:
   - tailscale
   - task-scheduler
   - compute-offloading
-ReleaseNotesUrl: https://github.com/WillcolsonRx/microcompute/releases/tag/v0.1.2
+ReleaseNotesUrl: https://github.com/WillcolsonRx/microcompute/releases/tag/v0.1.3
 Documentations:
   - DocumentLabel: Documentation & Architecture
     DocumentUrl: https://github.com/WillcolsonRx/microcompute/blob/main/ARCHITECTURE.md

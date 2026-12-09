@@ -4,7 +4,7 @@ message: "If you use or reference MicroCompute in your work, please cite it usin
 type: software
 authors:
   - alias: "DhruvRx1719"
-version: "0.1.2"
+version: "0.1.3"
 date-released: "2026-12-09"
 license: "MIT"
 repository-code: "https://github.com/WillcolsonRx/microcompute"

@@ -4,7 +4,7 @@
   "name": "MicroCompute",
   "slug": "microcompute",
   "tagline": "Your devices. One compute pool.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "canonical_repository": "https://github.com/WillcolsonRx/microcompute",
   "homepage": "https://willcolsonrx.github.io/microcompute/",
   "documentation_urls": {

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 
 PackageIdentifier: WillcolsonRx.MicroCompute
-PackageVersion: 0.1.2
+PackageVersion: 0.1.3
 InstallerType: exe
 Scope: user
 InstallModes:
@@ -16,10 +16,10 @@ Commands:
   - microcompute
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/WillcolsonRx/microcompute/releases/download/v0.1.2/microcompute-setup-amd64.exe
-    InstallerSha256: A008877F7292F72A7BACEBDB8E1A1200FA0E4D72CAE1CB8487B52CA69B98DFD7
+    InstallerUrl: https://github.com/WillcolsonRx/microcompute/releases/download/v0.1.3/microcompute-setup-amd64.exe
+    InstallerSha256: A5841B3712BC86FF760BC64889D02A12A798285556EDFDDFA2537B778B42C423
   - Architecture: arm64
-    InstallerUrl: https://github.com/WillcolsonRx/microcompute/releases/download/v0.1.2/microcompute-setup-arm64.exe
-    InstallerSha256: 02B5A2E91F27176D5CCD0A313A38D652A6733A0E951B9F8EFA7B8DAA0FE360E0
+    InstallerUrl: https://github.com/WillcolsonRx/microcompute/releases/download/v0.1.3/microcompute-setup-arm64.exe
+    InstallerSha256: B162D010A793D354389E9FB5B2D5CA81BC32B1E6DCF59141F83F42652D99E72A
 ManifestType: installer
 ManifestVersion: 1.6.0

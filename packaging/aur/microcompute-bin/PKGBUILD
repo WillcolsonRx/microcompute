@@ -1,6 +1,6 @@
 # Maintainer: DhruvRx1719 <https://github.com/WillcolsonRx/microcompute>
 pkgname=microcompute-bin
-pkgver=0.1.2
+pkgver=0.1.3
 pkgrel=1
 pkgdesc="Cost-aware workload offloading across your own devices over SSH and SFTP"
 arch=('x86_64' 'aarch64')
@@ -11,8 +11,8 @@ conflicts=('microcompute')
 optdepends=('openssh: standard SSH connectivity' 'tailscale: optional mesh peer discovery')
 source_x86_64=("https://github.com/WillcolsonRx/microcompute/releases/download/v${pkgver}/microcompute_${pkgver}_linux_amd64.tar.gz")
 source_aarch64=("https://github.com/WillcolsonRx/microcompute/releases/download/v${pkgver}/microcompute_${pkgver}_linux_arm64.tar.gz")
-sha256sums_x86_64=('36c980e91b18c487d7c9b502fe17d3e328a0d71de7a37ce5a52a28d5bcd94a90')
-sha256sums_aarch64=('b3e8dbec1a238ca9e7234843d75556bf731dfa8dd95306b976bad9b5b3947ff2')
+sha256sums_x86_64=('8578fe8acab17b4ca4cdf9c485510108b88080fe270d306e62e16533a1170954')
+sha256sums_aarch64=('9b6ad7830d18fcca9e5b30b61770b183b9f5f179035f1be32e9a38feb83498ef')
 
 package() {
   install -Dm755 "${srcdir}/microcompute" "${pkgdir}/usr/bin/microcompute"

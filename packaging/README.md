@@ -51,5 +51,5 @@ makepkg -si
 ```
 
 ## Notes
-- Every manifest in `packaging/` uses verified SHA256 hashes matching `v0.1.2` release artifacts.
+- Every manifest in `packaging/` uses verified SHA256 hashes matching `v0.1.3` release artifacts.
 - External submissions to `microsoft/winget-pkgs`, `ScoopInstaller/Extras`, a Homebrew Tap (`WillcolsonRx/homebrew-tap`), or Arch AUR (`aur.archlinux.org`) should be performed intentionally by the repository owner upon a tagged release (e.g., `v0.1.3` onward, which automatically attaches `.deb`, `.rpm`, `.apk`, and `.pkg` assets via `.github/workflows/release.yml`).
