@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/microcompute/microcompute/internal/util"
-	"github.com/microcompute/microcompute/pkg/sshutil"
+	"github.com/WillcolsonRx/microcompute/internal/util"
+	"github.com/WillcolsonRx/microcompute/pkg/sshutil"
 )
 
 // ExecPhase indicates where in the remote execution lifecycle an error happened,

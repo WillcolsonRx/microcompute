@@ -2,6 +2,10 @@
 
 **Your devices. One compute pool.**
 
+[![CI](https://github.com/WillcolsonRx/microcompute/actions/workflows/ci.yml/badge.svg)](https://github.com/WillcolsonRx/microcompute/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/github/go-mod/go-version/WillcolsonRx/microcompute)](go.mod)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Borrow computing power from your own devices. MicroCompute intelligently decides where your workload should run.
 
 MicroCompute is a single-binary, agentless Go CLI that lets you pool CPU, RAM, and GPU capacity across your own trusted machines over standard SSH and SFTP — without Docker, Kubernetes, databases, or background daemons.
@@ -36,11 +40,21 @@ If network transfer or SSH startup overhead outweighs the compute speedup — or
 
 ## Quick Start
 
-### Install from Source
+### Install
 
-Requires Go 1.25+ to build from source (produces a single static-friendly binary, ~7.2 MB stripped):
+**Go Install (requires Go 1.25+):**
 
 ```bash
+go install github.com/WillcolsonRx/microcompute/cmd/microcompute@latest
+```
+
+**Prebuilt Binaries:** Download from [GitHub Releases](https://github.com/WillcolsonRx/microcompute/releases) (generated via GoReleaser when tagged).
+
+**Build from Source:**
+
+```bash
+git clone https://github.com/WillcolsonRx/microcompute.git
+cd microcompute
 go build -ldflags="-s -w" -o microcompute ./cmd/microcompute
 ```
 
@@ -74,7 +88,22 @@ microcompute run --device desktop -- make build
 microcompute stats
 ```
 
-Add `--json` to any command for machine-readable output.
+### Project Presets (`.microcompute.yaml`) & Shell Completions
+
+Commit a `.microcompute.yaml` (see [examples/project.example.yaml](examples/project.example.yaml)) to define reusable presets and device allowlists, then run by preset name:
+
+```bash
+microcompute plan transcode
+microcompute run --explain transcode
+```
+
+Generate shell autocompletion scripts (`bash`, `zsh`, `fish`, `powershell`):
+
+```bash
+microcompute completion bash > /etc/bash_completion.d/microcompute
+```
+
+Add `--json` to any command for machine-readable output (ideal for AI coding agents and automation scripts).
 
 ---
 

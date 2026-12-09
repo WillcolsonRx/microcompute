@@ -17,8 +17,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/WillcolsonRx/microcompute/internal/errors"
 	"github.com/kevinburke/ssh_config"
-	"github.com/microcompute/microcompute/internal/errors"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/agent"
 	"golang.org/x/crypto/ssh/knownhosts"

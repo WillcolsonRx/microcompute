@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/microcompute/microcompute/internal/errors"
+	"github.com/WillcolsonRx/microcompute/internal/errors"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
 )

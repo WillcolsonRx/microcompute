@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/microcompute/microcompute/pkg/sshutil"
+	"github.com/WillcolsonRx/microcompute/pkg/sshutil"
 )
 
 const remoteSep = "---MCSEP---"

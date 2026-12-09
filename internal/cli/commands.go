@@ -9,14 +9,15 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/microcompute/microcompute/internal/config"
-	"github.com/microcompute/microcompute/internal/doctor"
-	mcerrors "github.com/microcompute/microcompute/internal/errors"
-	"github.com/microcompute/microcompute/internal/history"
-	"github.com/microcompute/microcompute/internal/network"
-	"github.com/microcompute/microcompute/internal/orchestrator"
-	"github.com/microcompute/microcompute/internal/scheduler"
-	"github.com/microcompute/microcompute/internal/util"
+	"github.com/WillcolsonRx/microcompute/internal/config"
+	"github.com/WillcolsonRx/microcompute/internal/doctor"
+	mcerrors "github.com/WillcolsonRx/microcompute/internal/errors"
+	"github.com/WillcolsonRx/microcompute/internal/history"
+	"github.com/WillcolsonRx/microcompute/internal/network"
+	"github.com/WillcolsonRx/microcompute/internal/orchestrator"
+	"github.com/WillcolsonRx/microcompute/internal/scheduler"
+	"github.com/WillcolsonRx/microcompute/internal/util"
+	"github.com/WillcolsonRx/microcompute/pkg/sshutil"
 	"github.com/spf13/cobra"
 )
 
@@ -38,8 +39,77 @@ func openEngine() (*config.GlobalConfig, *history.Store, *orchestrator.Engine, e
 	return cfg, store, orchestrator.NewEngine(cfg, store, nil), nil
 }
 
+type discoveredCandidate struct {
+	Name   string `json:"name"`
+	Target string `json:"target"`
+	Source string `json:"source"`
+}
+
+func discoverCandidates(ctx interface {
+	Deadline() (time.Time, bool)
+	Done() <-chan struct{}
+	Err() error
+	Value(key any) any
+}) []discoveredCandidate {
+	var found []discoveredCandidate
+	seen := make(map[string]bool)
+
+	if sshEntries, err := sshutil.ParseSSHConfig(); err == nil {
+		for _, e := range sshEntries {
+			if e.Alias == "" || util.ValidateDeviceName(e.Alias) != nil || seen[e.Alias] {
+				continue
+			}
+			seen[e.Alias] = true
+			found = append(found, discoveredCandidate{
+				Name:   e.Alias,
+				Target: e.Alias,
+				Source: "ssh_config",
+			})
+		}
+	}
+	if peers, err := network.DiscoverTailscalePeers(ctx); err == nil {
+		for _, p := range peers {
+			if !p.Online || p.HostName == "" || len(p.TailscaleIPs) == 0 {
+				continue
+			}
+			name := sanitizeDeviceCandidate(p.HostName)
+			if name == "" || seen[name] {
+				continue
+			}
+			seen[name] = true
+			found = append(found, discoveredCandidate{
+				Name:   name,
+				Target: p.TailscaleIPs[0],
+				Source: "tailscale",
+			})
+		}
+	}
+	return found
+}
+
+func sanitizeDeviceCandidate(raw string) string {
+	s := strings.ToLower(strings.TrimSpace(raw))
+	var b strings.Builder
+	for _, r := range s {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '.' || r == '_' || r == '-' {
+			b.WriteRune(r)
+		} else if r == ' ' {
+			b.WriteRune('-')
+		}
+	}
+	cand := b.String()
+	if util.ValidateDeviceName(cand) != nil {
+		return ""
+	}
+	return cand
+}
+
 func newInitCmd() *cobra.Command {
-	var force bool
+	var (
+		force      bool
+		noDiscover bool
+		autoAdd    bool
+	)
 	cmd := &cobra.Command{
 		Use:   "init",
 		Short: "Initialize MicroCompute configuration",
@@ -61,18 +131,46 @@ func newInitCmd() *cobra.Command {
 				return nil
 			}
 			cfg := config.DefaultGlobalConfig()
+			var discovered []discoveredCandidate
+			if !noDiscover {
+				discovered = discoverCandidates(cmd.Context())
+				if autoAdd {
+					for _, d := range discovered {
+						cfg.Devices[d.Name] = config.Device{
+							SSH:     []string{d.Target},
+							WorkDir: "/tmp/microcompute-jobs",
+						}
+					}
+				}
+			}
 			if err := config.SaveGlobal(path, cfg); err != nil {
 				return err
 			}
 			if flagJSON {
-				return writeJSON(cmd.OutOrStdout(), map[string]any{"status": "initialized", "path": path})
+				return writeJSON(cmd.OutOrStdout(), map[string]any{
+					"status":     "initialized",
+					"path":       path,
+					"discovered": discovered,
+					"auto_added": autoAdd,
+				})
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "Initialized MicroCompute config at %s\n", path)
-			fmt.Fprintln(cmd.OutOrStdout(), "Next: microcompute device add desktop user@desktop")
+			if len(discovered) > 0 && !autoAdd {
+				fmt.Fprintln(cmd.OutOrStdout(), "\nDiscovered SSH/Tailscale candidate devices:")
+				for _, d := range discovered {
+					fmt.Fprintf(cmd.OutOrStdout(), "  [%s] microcompute device add %s %s\n", d.Source, d.Name, d.Target)
+				}
+			} else if len(discovered) > 0 && autoAdd {
+				fmt.Fprintf(cmd.OutOrStdout(), "Auto-registered %d discovered device(s); verify with 'microcompute doctor'.\n", len(discovered))
+			} else {
+				fmt.Fprintln(cmd.OutOrStdout(), "Next: microcompute device add desktop user@desktop")
+			}
 			return nil
 		},
 	}
 	cmd.Flags().BoolVar(&force, "force", false, "Overwrite existing configuration file")
+	cmd.Flags().BoolVar(&noDiscover, "no-discover", false, "Skip scanning ~/.ssh/config and Tailscale peers")
+	cmd.Flags().BoolVar(&autoAdd, "auto-add", false, "Automatically register discovered SSH/Tailscale devices")
 	return cmd
 }
 
@@ -396,6 +494,101 @@ func newBenchmarkCmd() *cobra.Command {
 	return cmd
 }
 
+// applyProjectPreset expands a named workload preset from .microcompute.yaml when args[0] matches,
+// and applies project-level device allowlists if configured.
+func applyProjectPreset(req orchestrator.RunRequest) (orchestrator.RunRequest, error) {
+	proj, found, err := config.LoadProject(req.WorkDir)
+	if err != nil {
+		return req, err
+	}
+	if !found || proj == nil {
+		return req, nil
+	}
+	if len(req.AllowedDevices) == 0 && len(proj.Devices) > 0 {
+		req.AllowedDevices = append([]string(nil), proj.Devices...)
+	}
+	if len(req.Command) == 1 && len(proj.Workloads) > 0 {
+		if preset, ok := proj.Workloads[req.Command[0]]; ok {
+			argv, err := splitCommandWords(preset.Command)
+			if err != nil {
+				return req, fmt.Errorf("invalid command in preset %q: %w", req.Command[0], err)
+			}
+			if len(argv) == 0 {
+				return req, fmt.Errorf("preset %q has an empty command", req.Command[0])
+			}
+			req.Command = argv
+			if len(req.Inputs) == 0 && len(preset.Inputs) > 0 {
+				req.Inputs = append([]string(nil), preset.Inputs...)
+			}
+			if len(req.Outputs) == 0 && len(preset.Outputs) > 0 {
+				req.Outputs = append([]string(nil), preset.Outputs...)
+			}
+			if !req.RequiresGPU && preset.RequiresGPU {
+				req.RequiresGPU = true
+			}
+			if req.RequiredRAMMB == 0 && preset.MinRAMGB > 0 {
+				req.RequiredRAMMB = int64(preset.MinRAMGB * 1024)
+			}
+		}
+	}
+	return req, nil
+}
+
+// splitCommandWords splits a preset command string respecting single and double quotes.
+func splitCommandWords(raw string) ([]string, error) {
+	var args []string
+	var cur strings.Builder
+	inSingle := false
+	inDouble := false
+	hasToken := false
+
+	for i := 0; i < len(raw); i++ {
+		c := raw[i]
+		switch {
+		case inSingle:
+			if c == '\'' {
+				inSingle = false
+			} else {
+				cur.WriteByte(c)
+			}
+		case inDouble:
+			if c == '"' {
+				inDouble = false
+			} else if c == '\\' && i+1 < len(raw) {
+				i++
+				cur.WriteByte(raw[i])
+			} else {
+				cur.WriteByte(c)
+			}
+		default:
+			switch c {
+			case ' ', '\t', '\n', '\r':
+				if hasToken {
+					args = append(args, cur.String())
+					cur.Reset()
+					hasToken = false
+				}
+			case '\'':
+				inSingle = true
+				hasToken = true
+			case '"':
+				inDouble = true
+				hasToken = true
+			default:
+				cur.WriteByte(c)
+				hasToken = true
+			}
+		}
+	}
+	if inSingle || inDouble {
+		return nil, fmt.Errorf("unterminated quote in command %q", raw)
+	}
+	if hasToken {
+		args = append(args, cur.String())
+	}
+	return args, nil
+}
+
 func newPlanCmd() *cobra.Command {
 	var (
 		inputs         []string
@@ -416,7 +609,7 @@ func newPlanCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			req := orchestrator.RunRequest{
+			req, err := applyProjectPreset(orchestrator.RunRequest{
 				Command:        args,
 				Inputs:         inputs,
 				Outputs:        outputs,
@@ -426,6 +619,9 @@ func newPlanCmd() *cobra.Command {
 				PreferredDev:   device,
 				AllowSensitive: allowSensitive,
 				Explain:        explain,
+			})
+			if err != nil {
+				return mcerrors.WrapWithCode(err, mcerrors.ErrConfig, "Failed to apply .microcompute.yaml preset", "Check syntax in .microcompute.yaml.")
 			}
 			plan, _, _, probed, err := eng.BuildPlan(cmd.Context(), req)
 			defer orchestrator.CloseProbed(probed)
@@ -473,7 +669,7 @@ func newRunCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			req := orchestrator.RunRequest{
+			req, err := applyProjectPreset(orchestrator.RunRequest{
 				Command:        args,
 				Inputs:         inputs,
 				Outputs:        outputs,
@@ -486,6 +682,9 @@ func newRunCmd() *cobra.Command {
 				KeepRemoteDir:  keepRemote,
 				Explain:        explain,
 				Timeout:        timeout,
+			})
+			if err != nil {
+				return mcerrors.WrapWithCode(err, mcerrors.ErrConfig, "Failed to apply .microcompute.yaml preset", "Check syntax in .microcompute.yaml.")
 			}
 
 			outWriter := cmd.OutOrStdout()

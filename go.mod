@@ -1,4 +1,4 @@
-module github.com/microcompute/microcompute
+module github.com/WillcolsonRx/microcompute
 
 go 1.25.0
 

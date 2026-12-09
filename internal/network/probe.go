@@ -8,7 +8,7 @@ import (
 	"path"
 	"time"
 
-	"github.com/microcompute/microcompute/pkg/sshutil"
+	"github.com/WillcolsonRx/microcompute/pkg/sshutil"
 	"github.com/pkg/sftp"
 )
 

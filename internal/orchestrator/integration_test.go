@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/microcompute/microcompute/internal/config"
-	"github.com/microcompute/microcompute/internal/history"
-	"github.com/microcompute/microcompute/pkg/sshutil"
+	"github.com/WillcolsonRx/microcompute/internal/config"
+	"github.com/WillcolsonRx/microcompute/internal/history"
+	"github.com/WillcolsonRx/microcompute/pkg/sshutil"
 	"github.com/pkg/sftp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

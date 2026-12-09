@@ -19,7 +19,7 @@ import (
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
 
-	"github.com/microcompute/microcompute/internal/errors"
+	"github.com/WillcolsonRx/microcompute/internal/errors"
 )
 
 // limaConfig is the ssh_config Lima generates for a VM, verbatim from #265.

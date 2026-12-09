@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	mcerrors "github.com/microcompute/microcompute/internal/errors"
+	mcerrors "github.com/WillcolsonRx/microcompute/internal/errors"
 	"github.com/spf13/cobra"
 )
 
@@ -53,6 +53,7 @@ trusted remote devices based on capability, load, network, and transfer cost.`,
 		newPlanCmd(),
 		newRunCmd(),
 		newStatsCmd(),
+		newCompletionCmd(),
 	)
 	return root
 }
@@ -88,6 +89,30 @@ func newVersionCmd() *cobra.Command {
 				return
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "microcompute %s (commit=%s, built=%s)\n", appVersion, appCommit, appDate)
+		},
+	}
+}
+
+func newCompletionCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:       "completion [bash|zsh|fish|powershell]",
+		Short:     "Generate shell autocompletion scripts",
+		ValidArgs: []string{"bash", "zsh", "fish", "powershell"},
+		Args:      cobra.MatchAll(cobra.ExactArgs(1), cobra.OnlyValidArgs),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			out := cmd.OutOrStdout()
+			root := cmd.Root()
+			switch args[0] {
+			case "bash":
+				return root.GenBashCompletionV2(out, true)
+			case "zsh":
+				return root.GenZshCompletion(out)
+			case "fish":
+				return root.GenFishCompletion(out, true)
+			case "powershell":
+				return root.GenPowerShellCompletionWithDesc(out)
+			}
+			return nil
 		},
 	}
 }

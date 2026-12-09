@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/microcompute/microcompute/internal/cli"
+	"github.com/WillcolsonRx/microcompute/internal/cli"
 )
 
 var (

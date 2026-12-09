@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/microcompute/microcompute/internal/config"
+	"github.com/WillcolsonRx/microcompute/internal/config"
 )
 
 const maxRecords = 1000

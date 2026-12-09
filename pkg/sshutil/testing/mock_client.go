@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/microcompute/microcompute/pkg/sshutil"
+	"github.com/WillcolsonRx/microcompute/pkg/sshutil"
 )
 
 // CommandResponse defines a canned response for a specific command pattern.

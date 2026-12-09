@@ -20,7 +20,7 @@ import (
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
 
-	"github.com/microcompute/microcompute/internal/errors"
+	"github.com/WillcolsonRx/microcompute/internal/errors"
 )
 
 // withSSHConfig points HOME at a temp dir holding config as ~/.ssh/config,

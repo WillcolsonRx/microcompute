@@ -13,16 +13,16 @@ import (
 	"sync"
 	"time"
 
-	"github.com/microcompute/microcompute/internal/config"
-	mcerrors "github.com/microcompute/microcompute/internal/errors"
-	mcexec "github.com/microcompute/microcompute/internal/exec"
-	"github.com/microcompute/microcompute/internal/history"
-	"github.com/microcompute/microcompute/internal/network"
-	"github.com/microcompute/microcompute/internal/profiler"
-	"github.com/microcompute/microcompute/internal/scheduler"
-	"github.com/microcompute/microcompute/internal/transfer"
-	"github.com/microcompute/microcompute/internal/util"
-	"github.com/microcompute/microcompute/pkg/sshutil"
+	"github.com/WillcolsonRx/microcompute/internal/config"
+	mcerrors "github.com/WillcolsonRx/microcompute/internal/errors"
+	mcexec "github.com/WillcolsonRx/microcompute/internal/exec"
+	"github.com/WillcolsonRx/microcompute/internal/history"
+	"github.com/WillcolsonRx/microcompute/internal/network"
+	"github.com/WillcolsonRx/microcompute/internal/profiler"
+	"github.com/WillcolsonRx/microcompute/internal/scheduler"
+	"github.com/WillcolsonRx/microcompute/internal/transfer"
+	"github.com/WillcolsonRx/microcompute/internal/util"
+	"github.com/WillcolsonRx/microcompute/pkg/sshutil"
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 )
@@ -54,6 +54,7 @@ type RunRequest struct {
 	RequiresGPU    bool
 	ForceLocal     bool
 	PreferredDev   string
+	AllowedDevices []string
 	AllowSensitive bool
 	NoFallback     bool
 	KeepRemoteDir  bool
@@ -279,6 +280,18 @@ func (e *Engine) BuildPlan(ctx context.Context, req RunRequest) (scheduler.Place
 		PreferredDevice:      req.PreferredDev,
 	}
 
+	allowedSet := make(map[string]bool, len(req.AllowedDevices))
+	for _, d := range req.AllowedDevices {
+		allowedSet[d] = true
+	}
+	if len(allowedSet) == 0 {
+		if projCfg, found, projErr := config.LoadProject(workDir); projErr == nil && found && len(projCfg.Devices) > 0 {
+			for _, d := range projCfg.Devices {
+				allowedSet[d] = true
+			}
+		}
+	}
+
 	localProf, probed := e.ProbeAll(ctx, "")
 	localCand := scheduler.CandidateDevice{Profile: localProf}
 	if e.Store != nil {
@@ -295,6 +308,9 @@ func (e *Engine) BuildPlan(ctx context.Context, req RunRequest) (scheduler.Place
 	remotes := make([]scheduler.CandidateDevice, 0, len(probed))
 	for _, p := range probed {
 		if p.Config.Local {
+			continue
+		}
+		if len(allowedSet) > 0 && !allowedSet[p.Name] && p.Name != req.PreferredDev {
 			continue
 		}
 		cand := scheduler.CandidateDevice{

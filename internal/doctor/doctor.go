@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/microcompute/microcompute/internal/config"
-	"github.com/microcompute/microcompute/internal/orchestrator"
-	"github.com/microcompute/microcompute/internal/profiler"
+	"github.com/WillcolsonRx/microcompute/internal/config"
+	"github.com/WillcolsonRx/microcompute/internal/orchestrator"
+	"github.com/WillcolsonRx/microcompute/internal/profiler"
 	"github.com/pkg/sftp"
 )
 

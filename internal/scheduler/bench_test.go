@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/microcompute/microcompute/internal/network"
-	"github.com/microcompute/microcompute/internal/profiler"
+	"github.com/WillcolsonRx/microcompute/internal/network"
+	"github.com/WillcolsonRx/microcompute/internal/profiler"
 )
 
 func BenchmarkDecide(b *testing.B) {

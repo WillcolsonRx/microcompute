@@ -4,7 +4,7 @@ import (
 	stderrors "errors"
 	"testing"
 
-	"github.com/microcompute/microcompute/internal/errors"
+	"github.com/WillcolsonRx/microcompute/internal/errors"
 	"github.com/stretchr/testify/assert"
 	"golang.org/x/crypto/ssh"
 )

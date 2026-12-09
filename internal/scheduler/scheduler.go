@@ -6,10 +6,10 @@ import (
 	"sort"
 	"time"
 
-	"github.com/microcompute/microcompute/internal/config"
-	"github.com/microcompute/microcompute/internal/history"
-	"github.com/microcompute/microcompute/internal/network"
-	"github.com/microcompute/microcompute/internal/profiler"
+	"github.com/WillcolsonRx/microcompute/internal/config"
+	"github.com/WillcolsonRx/microcompute/internal/history"
+	"github.com/WillcolsonRx/microcompute/internal/network"
+	"github.com/WillcolsonRx/microcompute/internal/profiler"
 )
 
 const (

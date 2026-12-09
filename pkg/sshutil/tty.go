@@ -6,7 +6,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/microcompute/microcompute/internal/errors"
+	"github.com/WillcolsonRx/microcompute/internal/errors"
 	"golang.org/x/crypto/ssh"
 )
 
