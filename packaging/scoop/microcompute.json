@@ -1,0 +1,30 @@
+{
+  "version": "0.1.2",
+  "description": "Your devices. One compute pool. Cost-aware workload offloading over SSH and SFTP.",
+  "homepage": "https://willcolsonrx.github.io/microcompute/",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/WillcolsonRx/microcompute/releases/download/v0.1.2/microcompute_0.1.2_windows_amd64.zip",
+      "hash": "a44da1982ec6ac3ad0af28df830fdeba55701a08625362e2c119da2959b0086d"
+    },
+    "arm64": {
+      "url": "https://github.com/WillcolsonRx/microcompute/releases/download/v0.1.2/microcompute_0.1.2_windows_arm64.zip",
+      "hash": "b58714879d8d6cfff4089349668b4e7443d659cb6bc108c1ec171266db773b36"
+    }
+  },
+  "bin": "microcompute.exe",
+  "checkver": {
+    "github": "https://github.com/WillcolsonRx/microcompute"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/WillcolsonRx/microcompute/releases/download/v$version/microcompute_$version_windows_amd64.zip"
+      },
+      "arm64": {
+        "url": "https://github.com/WillcolsonRx/microcompute/releases/download/v$version/microcompute_$version_windows_arm64.zip"
+      }
+    }
+  }
+}

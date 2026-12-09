@@ -1,0 +1,30 @@
+name: Discovery Health Audit
+
+# Manual or weekly read-only health check.
+# Produces a job summary and downloadable JSON artifact without modifying commits, stars, or releases.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Run Discovery Audit
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          go run ./cmd/microcompute-audit --repo "${{ github.repository }}" --live-api --out discovery-health.json || true
+      - name: Upload Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: discovery-health-report
+          path: discovery-health.json

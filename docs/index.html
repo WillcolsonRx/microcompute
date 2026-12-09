@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MicroCompute — Cost-Aware SSH &amp; SFTP Compute Pooling in Go</title>
+  <meta name="description" content="MicroCompute is an agentless, ~7.2 MB Go CLI and Windows Setup Wizard that pools CPU, RAM, and GPU resources across your own machines over standard SSH and SFTP, offloading only when moving files and running remotely beats local execution." />
+  <meta name="keywords" content="microcompute, compute offloading, remote execution, ssh, sftp, golang, tailscale, homelab, self-hosted, cli, task scheduler" />
+  <link rel="canonical" href="https://willcolsonrx.github.io/microcompute/" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MicroCompute" />
+  <meta property="og:title" content="MicroCompute — Your devices. One compute pool." />
+  <meta property="og:description" content="Single-binary Go CLI for cost-aware workload offloading over standard SSH and SFTP. Zero daemons, strict known_hosts, declared I/O staging, and automatic local fallback." />
+  <meta property="og:url" content="https://willcolsonrx.github.io/microcompute/" />
+  <meta property="og:image" content="https://willcolsonrx.github.io/microcompute/assets/social-preview.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MicroCompute — Cost-Aware SSH &amp; SFTP Compute Pooling" />
+  <meta name="twitter:description" content="Borrow compute from your own trusted machines over SSH &amp; SFTP — only offloading when transfer + compute beats local execution." />
+  <meta name="twitter:image" content="https://willcolsonrx.github.io/microcompute/assets/social-preview.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MicroCompute",
+    "headline": "Your devices. One compute pool.",
+    "description": "Single-binary (~7.22 MB), agentless Go CLI that pools CPU, RAM, and GPU capacity across trusted machines over standard SSH and SFTP using transfer-cost-aware scheduling.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows, Linux, macOS",
+    "softwareVersion": "0.1.2",
+    "license": "https://opensource.org/license/mit",
+    "url": "https://willcolsonrx.github.io/microcompute/",
+    "downloadUrl": "https://github.com/WillcolsonRx/microcompute/releases/latest",
+    "codeRepository": "https://github.com/WillcolsonRx/microcompute",
+    "programmingLanguage": "Go",
+    "featureList": [
+      "Transfer-cost-aware placement modeling connection, SFTP staging, queue delay, execution, and output retrieval",
+      "Zero remote daemons over standard OpenSSH and pure-Go SFTP",
+      "Strict ~/.ssh/known_hosts host-key verification and sensitive-file guard",
+      "Declarative --input and --output staging plus .microcompute.yaml presets",
+      "Machine-readable --json output and native Windows GDI+ GUI Setup Wizard"
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #0f172a;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-green: #34d399;
+      --warn: #fbbf24;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+    .brand img { width: 28px; height: 28px; }
+    nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.95rem; }
+    nav a { color: var(--muted); }
+    nav a:hover { color: var(--text); }
+    .hero { padding: 56px 0 36px; text-align: center; }
+    .pill {
+      display: inline-block;
+      border: 1px solid #0284c7;
+      background: #0c233a;
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.15; margin: 0 0 14px; }
+    .lead { max-width: 760px; margin: 0 auto 28px; color: var(--muted); font-size: 1.15rem; }
+    .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 36px; }
+    .btn {
+      display: inline-block;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .btn-primary { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    .btn-secondary { background: var(--surface); color: var(--text); }
+    .media-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 0 auto;
+      max-width: 920px;
+    }
+    .media-frame img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    section { padding: 44px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.65rem; margin: 0 0 16px; }
+    h3 { font-size: 1.15rem; margin: 0 0 8px; color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    pre, code { font-family: var(--mono); font-size: 0.9rem; }
+    pre {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; background: var(--surface); border-radius: 10px; overflow: hidden; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); color: var(--accent); font-size: 0.9rem; }
+    footer { border-top: 1px solid var(--border); padding: 32px 0; color: var(--muted); font-size: 0.9rem; }
+    .caption { color: var(--muted); font-size: 0.9rem; margin-top: 10px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-bar">
+      <a class="brand" href="#top">
+        <img src="assets/logo.svg" alt="MicroCompute node-mesh logo" />
+        <span>MicroCompute</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#demo">Demo</a>
+        <a href="#quick-start">Quick Start</a>
+        <a href="#comparison">Compare</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#windows-installer">Windows Setup</a>
+        <a href="#security">Security</a>
+        <a href="https://github.com/WillcolsonRx/microcompute">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" style="border-top: none;">
+      <span class="pill">Open Source &bull; MIT &bull; Pure Go (~7.22 MB) &bull; v0.1.2</span>
+      <h1>Your devices. One compute pool.</h1>
+      <p class="lead">
+        MicroCompute lets you borrow CPU, RAM, and GPU capacity from your own trusted machines over standard SSH and SFTP &mdash;
+        <strong>with zero Docker, Kubernetes, or remote daemons</strong> &mdash; and stays <strong>local</strong> automatically whenever network transfer overhead outweighs remote speedups.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/WillcolsonRx/microcompute/releases/latest">Download v0.1.2</a>
+        <a class="btn btn-secondary" href="https://github.com/WillcolsonRx/microcompute">View on GitHub</a>
+        <a class="btn btn-secondary" href="llms.txt">AI / Agent Guide (llms.txt)</a>
+      </div>
+      <div class="media-frame">
+        <img src="assets/hero.svg" alt="MicroCompute topology diagram showing laptop client evaluating local CPU against trusted desktop and server SSH/SFTP nodes" />
+      </div>
+    </section>
+
+    <section id="demo">
+      <h2>30-Second Placement Demo</h2>
+      <p>
+        Existing remote runners ask <em>"Which host is free?"</em> MicroCompute calculates
+        <code>Connect + Input Xfer + Queue + Estimated Exec + Output Xfer</code> versus local completion,
+        so it offloads heavy compute when a remote node wins and avoids wasting time uploading large files on slow links.
+      </p>
+      <div class="media-frame">
+        <img src="assets/demo.gif" alt="Animated MicroCompute CLI demonstration contrasting remote offload to desktop versus keeping a slow-link job local" />
+      </div>
+      <p class="caption">Animated CLI demonstration modeled after <code>examples/demo.ps1</code> and <code>examples/demo.sh</code>.</p>
+    </section>
+
+    <section id="quick-start">
+      <h2>Quick Start</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Install CLI or Windows Setup Wizard</h3>
+          <pre><code># Go 1.26+
+go install github.com/WillcolsonRx/microcompute/cmd/microcompute@latest
+
+# Or download microcompute-setup-amd64.exe (Windows GUI)
+# or prebuilt .tar.gz/.zip archives from GitHub Releases</code></pre>
+        </div>
+        <div class="card">
+          <h3>2. Initialize Pool &amp; Run</h3>
+          <pre><code>microcompute init --auto-add
+microcompute devices
+microcompute doctor
+microcompute benchmark
+microcompute plan --input clip.mp4 --output out.mp4 --explain -- ffmpeg -i clip.mp4 out.mp4
+microcompute run  --input clip.mp4 --output out.mp4 -- ffmpeg -i clip.mp4 out.mp4</code></pre>
+        </div>
+      </div>
+      <div class="media-frame" style="margin-top: 22px;">
+        <img src="assets/cli-help.png" alt="Real MicroCompute CLI terminal screenshot showing version and available commands" />
+      </div>
+    </section>
+
+    <section id="comparison">
+      <h2>How MicroCompute Compares</h2>
+      <p>Built by extending native SSH/config helpers from <code>rileyhilliard/rr</code> alongside <code>gopsutil</code> and pure-Go <code>pkg/sftp</code>.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Cost-Aware Placement</th>
+            <th>Declared I/O Staging</th>
+            <th>Zero Remote Daemon</th>
+            <th>Native Windows + Unix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>MicroCompute</strong></td>
+            <td><strong>Yes</strong></td>
+            <td><strong>Yes (SFTP)</strong></td>
+            <td><strong>Yes</strong></td>
+            <td><strong>Yes</strong></td>
+          </tr>
+          <tr>
+            <td><code>rsync &amp;&amp; ssh</code></td>
+            <td>No</td>
+            <td>Manual</td>
+            <td>Yes</td>
+            <td>Requires <code>rsync</code> (WSL)</td>
+          </tr>
+          <tr>
+            <td><code>rileyhilliard/rr</code></td>
+            <td>No (first free host)</td>
+            <td>Whole tree sync</td>
+            <td>Yes</td>
+            <td>WSL required</td>
+          </tr>
+          <tr>
+            <td>GNU Parallel (GPLv3)</td>
+            <td>No</td>
+            <td>Partial</td>
+            <td>Yes</td>
+            <td>Needs Perl + SSH</td>
+          </tr>
+          <tr>
+            <td><code>Overv/outrun</code></td>
+            <td>No</td>
+            <td>FUSE proxy</td>
+            <td>No (FUSE/chroot)</td>
+            <td>Linux only</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="windows-installer">
+      <h2>Native Windows GUI Setup Wizard</h2>
+      <p>
+        Windows users can download <code>microcompute-setup-amd64.exe</code> or <code>arm64.exe</code> (~10 MB) for a dark-mode GDI+ wizard that handles <code>PATH</code> registration, SSH/Tailscale discovery, PowerShell completions, and <em>Apps &amp; Features</em> uninstall support (plus <code>--silent</code> automation).
+      </p>
+      <div class="media-frame">
+        <img src="assets/installer-preview.png" alt="Four-step collage of the MicroCompute Windows GUI Setup Wizard: Welcome, Install Options, Installing, and Ready" />
+      </div>
+    </section>
+
+    <section id="benchmarks">
+      <h2>Observed Measurements</h2>
+      <p>Measured on <code>11th Gen Intel Core i5-1155G7 @ 2.50GHz</code> (<code>windows/amd64</code>, <code>go1.27.4</code>, <code>CGO_ENABLED=0</code>) with an in-process localhost SSH+SFTP test endpoint (<a href="https://github.com/WillcolsonRx/microcompute/blob/main/BENCHMARKS.md">full report</a>):</p>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Observed Value</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Stripped CLI binary (<code>windows/amd64</code>)</td><td><strong>7,574,528 bytes (~7.22 MB)</strong> (<code>linux/amd64</code>: 6.84 MB, <code>darwin/arm64</code>: 6.54 MB)</td></tr>
+          <tr><td>Active / peak working set (<code>benchmark</code>)</td><td><strong>8.64 MB</strong></td></tr>
+          <tr><td>Warm CLI startup (<code>version</code>, 5 runs)</td><td><strong>24.4 &ndash; 56.3 ms</strong> (median <strong>27.8 ms</strong>)</td></tr>
+          <tr><td>Scheduler decision overhead (<code>BenchmarkDecide-8</code>)</td><td><strong>3,380 ns/op</strong> (1,224 B/op, 21 allocs/op)</td></tr>
+          <tr><td>Local hardware profiler (<code>BenchmarkLocalProfiler-8</code>)</td><td><strong>164.0 ms/op</strong></td></tr>
+          <tr><td>Loopback SSH+SFTP 1 MiB round-trip</td><td><strong>324.3 ms/op</strong> (~6.2 MB/s encrypted loopback)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="security">
+      <h2>Security Model &amp; Honest Limitations</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Trust &amp; Guardrails</h3>
+          <ul>
+            <li>Strict <code>~/.ssh/known_hosts</code> verification (never silently bypassed)</li>
+            <li>Blocks sensitive paths (<code>.ssh</code>, <code>.aws</code>, <code>.gnupg</code>, <code>.kube</code>, <code>.git</code>, <code>.env*</code>, keys) unless <code>--allow-sensitive</code> is set</li>
+            <li>Path traversal &amp; symlink escape rejection + atomic output writes</li>
+            <li>Pre-execution-only fallback so remote side effects are never silently re-run locally</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Current Scope Limits</h3>
+          <ul>
+            <li>Remote hardware probing expects POSIX utilities (Linux/macOS SSH remotes)</li>
+            <li>End-to-end multi-host tests ran over localhost SSH+SFTP loopback, not separate physical hardware</li>
+            <li>Tailscale discovery verified via fixture JSON parsing rather than a live tailnet</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        <strong>MicroCompute</strong> &bull; MIT License &bull;
+        <a href="https://github.com/WillcolsonRx/microcompute">Repository</a> &bull;
+        <a href="https://github.com/WillcolsonRx/microcompute/tree/main/media">Media Kit</a> &bull;
+        <a href="https://github.com/WillcolsonRx/microcompute/blob/main/SECURITY.md">Security Policy</a> &bull;
+        <a href="llms.txt">llms.txt</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

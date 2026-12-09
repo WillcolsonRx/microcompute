@@ -9,22 +9,27 @@
 [![Go](https://img.shields.io/github/go-mod/go-version/WillcolsonRx/microcompute?style=for-the-badge&logo=go&logoColor=white&color=38bdf8)](go.mod)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
+<h1>MicroCompute</h1>
 <h3>Borrow computing power from your own devices.<br/>MicroCompute intelligently decides where your workload should run.</h3>
 
 <p>
-  <a href="#30-second-demo">Live Demo</a> &bull;
+  <a href="#30-second-demo">Demo</a> &bull;
   <a href="#quick-start">Quick Start</a> &bull;
+  <a href="#real-world-use-cases">Use Cases</a> &bull;
   <a href="#windows-gui-setup-wizard">Windows Installer</a> &bull;
   <a href="#cli-reference">CLI Reference</a> &bull;
   <a href="#measured-benchmarks">Benchmarks</a> &bull;
-  <a href="#security-model">Security</a>
+  <a href="#security-model">Security</a> &bull;
+  <a href="media/README.md">Media Kit</a>
 </p>
 
 </div>
 
 ---
 
-MicroCompute is a single-binary (~7.2 MB), agentless Go CLI that pools CPU, RAM, and GPU capacity across your own trusted machines over standard SSH and SFTP — **without Docker, Kubernetes, databases, or remote background daemons**.
+**MicroCompute** is a single-binary (~7.22 MB), agentless Go CLI that lets developers, researchers, and homelab owners pool CPU, RAM, and GPU capacity across their own trusted computers over standard SSH and SFTP — **without Docker, Kubernetes, databases, or remote background daemons**.
+
+Unlike ordinary remote SSH runners that blindly pick the first available host, MicroCompute estimates **connection setup + input transfer + queue delay + remote execution + output transfer** against local completion time and deliberately keeps execution **local** whenever network overhead outweighs remote compute speedups.
 
 <div align="center">
   <table>
@@ -55,11 +60,74 @@ MicroCompute is a single-binary (~7.2 MB), agentless Go CLI that pools CPU, RAM,
 
 ## 30-Second Demo
 
-Watch MicroCompute automatically **offload to `desktop`** when remote compute wins, and **stay `local`** when transfer overhead dominates:
+Watch MicroCompute automatically **offload to `desktop`** when remote compute wins, and **stay `local`** when transfer overhead dominates (modeled after [examples/demo.ps1](examples/demo.ps1) and [examples/demo.sh](examples/demo.sh)):
 
 <p align="center">
   <img src="assets/demo.gif" alt="MicroCompute animated CLI demo showing intelligent remote offloading vs local counterexample" width="880"/>
 </p>
+
+---
+
+## Quick Start
+
+### 1. Install
+
+**Windows GUI Setup Installer (Recommended on Windows):**
+
+Download **`microcompute-setup-amd64.exe`** (or `arm64`) from [GitHub Releases](https://github.com/WillcolsonRx/microcompute/releases/latest) — includes a dark-mode Setup Wizard, automatic `PATH` configuration, optional SSH/Tailscale auto-discovery, Start Menu shortcut, PowerShell completion, and Windows *Apps & Features* uninstaller (`--silent` also supported).
+
+**Via `go install` (requires Go 1.26+):**
+
+```bash
+go install github.com/WillcolsonRx/microcompute/cmd/microcompute@latest
+```
+
+**Prebuilt archives (Linux / macOS / Windows):** Download `.tar.gz` / `.zip` archives from [GitHub Releases](https://github.com/WillcolsonRx/microcompute/releases/latest) (verified Scoop manifest template also available at [packaging/scoop/microcompute.json](packaging/scoop/microcompute.json)).
+
+**Build from source:**
+
+```bash
+git clone https://github.com/WillcolsonRx/microcompute.git
+cd microcompute
+go build -ldflags="-s -w" -o microcompute ./cmd/microcompute
+```
+
+### 2. Initialize & Register Devices
+
+```bash
+# Create ~/.microcompute/config.yaml and scan ~/.ssh/config + Tailscale peers
+microcompute init
+
+# Or auto-register discovered SSH/Tailscale hosts immediately
+microcompute init --auto-add
+
+# Or add a device manually
+microcompute device add desktop user@desktop
+```
+
+### 3. Inspect, Benchmark, Plan, and Run
+
+```bash
+# Check hardware capabilities & connectivity across your pool
+microcompute devices
+microcompute doctor
+
+# Measure local CPU score, SSH RTT, and SFTP upload/download throughput
+microcompute benchmark
+
+# Dry-run placement without modifying remote state
+microcompute plan --input video.mp4 --output result.mp4 --explain -- ffmpeg -i video.mp4 result.mp4
+
+# Execute with automatic placement, SFTP staging/retrieval, and explanation
+microcompute run --input video.mp4 --output result.mp4 --explain -- ffmpeg -i video.mp4 result.mp4
+
+# Force local execution or pin a specific remote device
+microcompute run --local -- python script.py
+microcompute run --device desktop -- make build
+
+# Review execution history and transfer/compute breakdown
+microcompute stats
+```
 
 ---
 
@@ -88,66 +156,12 @@ If moving declared inputs and outputs takes longer than running locally—or fai
 
 ---
 
-## Quick Start
+## Real-World Use Cases
 
-### 1. Install
-
-**Windows GUI Setup Installer (Recommended on Windows):**
-
-Download **`microcompute-setup-amd64.exe`** (or `arm64`) from [GitHub Releases](https://github.com/WillcolsonRx/microcompute/releases) — includes a modern dark-mode setup wizard, automatic `PATH` configuration, optional SSH/Tailscale auto-discovery, Start Menu shortcut, PowerShell completion, and Windows *Apps & Features* uninstaller (`--silent` also supported).
-
-**Via `go install` (requires Go 1.26+):**
-
-```bash
-go install github.com/WillcolsonRx/microcompute/cmd/microcompute@latest
-```
-
-**Prebuilt archives (Linux / macOS / Windows):** Download `.tar.gz` / `.zip` archives from [GitHub Releases](https://github.com/WillcolsonRx/microcompute/releases).
-
-**Build from source:**
-
-```bash
-git clone https://github.com/WillcolsonRx/microcompute.git
-cd microcompute
-go build -ldflags="-s -w" -o microcompute ./cmd/microcompute
-```
-
-### 2. Initialize & Register Devices
-
-```bash
-# Create ~/.microcompute/config.yaml and scan ~/.ssh/config + Tailscale peers
-microcompute init
-
-# Or auto-register discovered SSH/Tailscale hosts right away
-microcompute init --auto-add
-
-# Or add a device manually
-microcompute device add desktop user@desktop
-```
-
-### 3. Inspect, Benchmark, Plan, and Run
-
-```bash
-# Check hardware capabilities & connectivity across your pool
-microcompute devices
-microcompute doctor
-
-# Measure local CPU score, SSH RTT, and SFTP upload/download throughput
-microcompute benchmark
-
-# Dry-run placement without modifying remote state
-microcompute plan --input video.mp4 --output result.mp4 -- ffmpeg -i video.mp4 result.mp4
-
-# Execute with automatic placement, SFTP staging/retrieval, and explanation
-microcompute run --input video.mp4 --output result.mp4 --explain -- ffmpeg -i video.mp4 result.mp4
-
-# Force local execution or pin a specific remote device
-microcompute run --local -- python script.py
-microcompute run --device desktop -- make build
-
-# Review execution history and transfer/compute breakdown
-microcompute stats
-```
+- **Laptop + Desktop Pair:** Compile heavy codebases, run test suites, or transcode media with FFmpeg from a quiet laptop by offloading to an idle desktop workstation over LAN or Tailscale.
+- **Homelab / Mini-PC Compute Pool:** Share bursty CPU and GPU workloads across 2–5 personal machines without deploying Kubernetes, Nomad, or container registries.
+- **Automatic Anti-Slowdown Guard:** Prevent slow hotel/tethered Wi-Fi connections from hurting productivity—when SFTP upload/download exceeds compute savings, `microcompute run` automatically chooses local execution.
+- **Scriptable & AI-Agent Tooling (`--json`):** Call `microcompute --json plan` or `microcompute --json run` from editors, CI scripts, or local automation agents with clean JSON output on `stdout`.
 
 ---
 
@@ -320,14 +334,17 @@ See [SECURITY.md](SECURITY.md) for the complete threat model.
 
 ---
 
-## Roadmap & Upstream Acknowledgements
+## Roadmap
 
 - **Implemented (P0 + P1):** Device registration & SSH/Tailscale discovery, SSH/SFTP execution, local/remote CPU/RAM/GPU profiling, cost-based placement with hysteresis, declared I/O staging/retrieval, `plan` dry-run, `.microcompute.yaml` presets, safe pre-exec fallback, `doctor`, `benchmark`, `stats`, shell completions, `--json` output, and native Windows GUI Setup Wizard.
 - **Planned (P2):** Content-addressed result caching, WASM execution capsules, battery/thermal-aware scheduling, Wake-on-LAN integration, and SDK/MCP bindings.
 
-MicroCompute preserves attribution for its upstream foundations:
-- [`rileyhilliard/rr`](https://github.com/rileyhilliard/rr) (MIT, Copyright (c) 2025 Riley Hilliard) — native Go SSH client, `known_hosts` verification, `ssh_config` resolution, error formatting, and shell quoting.
-- [`shirou/gopsutil`](https://github.com/shirou/gopsutil) (BSD-3-Clause) — cross-platform local hardware profiling.
-- [`pkg/sftp`](https://github.com/pkg/sftp) (BSD-2-Clause) — pure-Go SFTP transport.
+---
 
-See [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
+## License, Documentation & Media Kit
+
+- **License & Attribution:** [LICENSE](LICENSE) (MIT) &bull; [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (`rileyhilliard/rr`, `shirou/gopsutil`, `pkg/sftp`)
+- **Documentation:** [ARCHITECTURE.md](ARCHITECTURE.md) &bull; [BENCHMARKS.md](BENCHMARKS.md) &bull; [SECURITY.md](SECURITY.md) &bull; [CHANGELOG.md](CHANGELOG.md) &bull; [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Machine-Readable & Web Index:** [CITATION.cff](CITATION.cff) &bull; [microcompute.metadata.json](microcompute.metadata.json) &bull; [docs/index.html](docs/index.html) &bull; [docs/llms.txt](docs/llms.txt)
+- **Creator & Press Kit:** [media/README.md](media/README.md) (summaries, pitch hooks, short-form video script, social captions, vector logo, and clean screenshots)
+- **Discoverability Audit:** Run `go run ./cmd/microcompute-audit --live-api` and inspect [DISCOVERY_REPORT.md](DISCOVERY_REPORT.md)

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_version": "1.0.0",
+  "name": "MicroCompute",
+  "slug": "microcompute",
+  "tagline": "Your devices. One compute pool.",
+  "version": "0.1.2",
+  "canonical_repository": "https://github.com/WillcolsonRx/microcompute",
+  "homepage": "https://willcolsonrx.github.io/microcompute/",
+  "documentation_urls": {
+    "readme": "https://github.com/WillcolsonRx/microcompute#readme",
+    "architecture": "https://github.com/WillcolsonRx/microcompute/blob/main/ARCHITECTURE.md",
+    "benchmarks": "https://github.com/WillcolsonRx/microcompute/blob/main/BENCHMARKS.md",
+    "security": "https://github.com/WillcolsonRx/microcompute/blob/main/SECURITY.md",
+    "changelog": "https://github.com/WillcolsonRx/microcompute/blob/main/CHANGELOG.md",
+    "llms_txt": "https://willcolsonrx.github.io/microcompute/llms.txt",
+    "media_kit": "https://github.com/WillcolsonRx/microcompute/tree/main/media"
+  },
+  "description": "Your devices. One compute pool. Cost-aware workload offloading over SSH and SFTP.",
+  "summary": "Agentless, single-binary Go CLI (~7.22 MB on windows/amd64) that pools CPU, RAM, and GPU resources across your own trusted machines over standard SSH and SFTP, deciding whether to offload or stay local using transfer-cost modeling.",
+  "license": "MIT",
+  "license_notes": "MIT licensed with upstream notices in THIRD_PARTY_NOTICES.md.",
+  "programming_languages": [
+    "Go"
+  ],
+  "go_module": "github.com/WillcolsonRx/microcompute",
+  "supported_platforms": [
+    "windows/amd64",
+    "windows/arm64",
+    "linux/amd64",
+    "linux/arm64",
+    "darwin/amd64",
+    "darwin/arm64"
+  ],
+  "categories": [
+    "cli",
+    "distributed-computing",
+    "remote-execution",
+    "homelab",
+    "developer-tools"
+  ],
+  "keywords": [
+    "compute-offloading",
+    "distributed-computing",
+    "edge-computing",
+    "golang",
+    "homelab",
+    "performance",
+    "remote-execution",
+    "self-hosted",
+    "tailscale",
+    "task-scheduler",
+    "ssh",
+    "sftp",
+    "cli",
+    "workload-scheduling",
+    "windows-installer"
+  ],
+  "features": [
+    "Cost-aware local vs remote workload placement (`Connect + Input Transfer + Queue + Exec + Output Transfer`)",
+    "Strict SSH host-key verification via ~/.ssh/known_hosts and ~/.ssh/config resolution",
+    "Declared --input staging and atomic --output retrieval over pure-Go SFTP without remote daemons",
+    "Sensitive-file upload guard (.ssh, .aws, .gnupg, .kube, .git, .env*, private keys)",
+    "Dry-run cost breakdown via `microcompute plan --explain`",
+    "Project workload presets via `.microcompute.yaml`",
+    "Optional SSH config and Tailscale peer discovery (`microcompute init --auto-add`)",
+    "Structured JSON output via `--json` across all primary commands",
+    "Native Windows GDI+ GUI Setup Wizard (`microcompute-setup-amd64.exe` / `arm64.exe`)"
+  ],
+  "differentiators": [
+    "Compares full remote round-trip time against local completion and intentionally chooses local execution when network transfer dominates",
+    "Zero remote background daemons, Docker, Kubernetes, databases, or Node/Python runtimes required",
+    "Pure-Go SFTP transport and native Windows support without requiring WSL or rsync"
+  ],
+  "installation_commands": {
+    "go_install": "go install github.com/WillcolsonRx/microcompute/cmd/microcompute@latest",
+    "build_from_source": "git clone https://github.com/WillcolsonRx/microcompute.git && cd microcompute && go build -ldflags=\"-s -w\" -o microcompute ./cmd/microcompute",
+    "windows_installer_release": "https://github.com/WillcolsonRx/microcompute/releases/latest"
+  },
+  "cli_commands": [
+    "init",
+    "device add",
+    "device remove",
+    "devices",
+    "doctor",
+    "benchmark",
+    "plan",
+    "run",
+    "stats",
+    "completion",
+    "version"
+  ],
+  "verified_measurements": {
+    "environment": "11th Gen Intel Core i5-1155G7 @ 2.50GHz, windows/amd64, go1.27.4, CGO_ENABLED=0",
+    "cli_binary_bytes_windows_amd64": 7574528,
+    "cli_binary_bytes_linux_amd64": 7176352,
+    "cli_binary_bytes_darwin_arm64": 6860402,
+    "warm_startup_median_ms": 27.81,
+    "benchmark_working_set_mb": 8.64,
+    "scheduler_decide_ns_per_op": 3380,
+    "local_profiler_ms_per_op": 164.04,
+    "loopback_sftp_1mib_roundtrip_ms_per_op": 324.3
+  },
+  "media_assets": {
+    "logo": "media/logo.svg",
+    "social_preview": "media/social-preview.png",
+    "vertical_promo": "media/vertical-promo.png",
+    "demo_gif": "media/demos/demo.gif",
+    "installer_preview": "media/screenshots/installer-wizard-grid.png",
+    "cli_help_screenshot": "media/screenshots/cli-help.png"
+  },
+  "limitations": [
+    "Remote hardware probing executes POSIX shell commands (Linux/macOS SSH remotes supported; Windows SSH remotes without POSIX tools are not automatically profiled)",
+    "Multi-host end-to-end benchmarks so far reflect localhost 127.0.0.1 SSH+SFTP loopback rather than multi-machine physical hardware",
+    "Tailscale peer discovery parsing was verified against fixture JSON rather than a live tailnet"
+  ]
+}

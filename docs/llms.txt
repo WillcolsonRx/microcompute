@@ -1,0 +1,17 @@
+# MicroCompute
+
+> Single-binary (~7.2 MB), agentless Go CLI that borrows CPU, RAM, and GPU capacity across your own trusted machines over standard SSH and SFTP, offloading only when moving inputs/outputs and running remotely beats local execution.
+
+MicroCompute targets trusted personal compute pools (laptop + desktop + homelab + optional Tailscale) without Docker, Kubernetes, databases, or remote background daemons.
+
+## Core Documentation
+- [README](https://github.com/WillcolsonRx/microcompute/blob/main/README.md): Project overview, Quick Start, CLI commands, and comparison table.
+- [Architecture](https://github.com/WillcolsonRx/microcompute/blob/main/ARCHITECTURE.md): Package responsibilities, placement formula, and design decisions.
+- [Benchmarks](https://github.com/WillcolsonRx/microcompute/blob/main/BENCHMARKS.md): Binary sizes, startup timing, profiler microbenchmarks, and loopback SSH+SFTP results.
+- [Security](https://github.com/WillcolsonRx/microcompute/blob/main/SECURITY.md): Threat model, `known_hosts` enforcement, path validation, and sensitive-file guard.
+- [Machine Metadata JSON](https://github.com/WillcolsonRx/microcompute/blob/main/microcompute.metadata.json): Structured repository facts, verified measurements, platforms, and CLI surface.
+
+## Media & Attribution
+- [Media & Press Kit](https://github.com/WillcolsonRx/microcompute/blob/main/media/README.md): Creator summaries, screenshots, vector logo, and attribution rules.
+- [Changelog](https://github.com/WillcolsonRx/microcompute/blob/main/CHANGELOG.md): Release history up to v0.1.2.
+- [Third-Party Notices](https://github.com/WillcolsonRx/microcompute/blob/main/THIRD_PARTY_NOTICES.md): Upstream attribution (`rileyhilliard/rr`, `gopsutil`, `pkg/sftp`).

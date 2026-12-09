@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="MicroCompute Logo">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="48" fill="url(#bgGrad)" stroke="#38bdf8" stroke-width="6"/>
+  <!-- Connecting compute pool mesh -->
+  <line x1="128" y1="68" x2="72" y2="170" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
+  <line x1="128" y1="68" x2="184" y2="170" stroke="#34d399" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
+  <line x1="72" y1="170" x2="184" y2="170" stroke="#64748b" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="round"/>
+  <!-- Top coordinator/client node -->
+  <circle cx="128" cy="68" r="24" fill="url(#accentGrad)" stroke="#0f172a" stroke-width="5"/>
+  <!-- Bottom device nodes -->
+  <circle cx="72" cy="170" r="22" fill="#38bdf8" stroke="#0f172a" stroke-width="5"/>
+  <circle cx="184" cy="170" r="22" fill="#34d399" stroke="#0f172a" stroke-width="5"/>
+  <!-- Inner compute core glyph -->
+  <circle cx="128" cy="68" r="8" fill="#0f172a"/>
+  <circle cx="72" cy="170" r="7" fill="#0f172a"/>
+  <circle cx="184" cy="170" r="7" fill="#0f172a"/>
+</svg>
