@@ -14,8 +14,8 @@ However, automated public discovery and creator readiness showed clear, high-lev
 
 | Dimension | Baseline State (`2026-12-09`) | Action Taken / Prepared |
 | --- | --- | --- |
-| **GitHub API Metadata** | `topics`: 10/20, `homepage`: `null`, `has_pages`: `false`, `stars`: 0, `forks`: 0 | Modeled 20 high-signal topics + homepage URL; prepared instructions for owner Settings |
-| **SPDX License Detection** | GitHub API returned `spdx_id: "NOASSERTION"` (two Copyright headers before MIT body in `LICENSE`) | Diagnosed root cause (`licensee` / `pkg.go.dev`); flagged in `microcompute-audit` without altering legal attribution unapproved |
+| **GitHub API Metadata** | `topics`: 10/20, `homepage`: `null`, `has_pages`: `false` -> `true` | GitHub Pages enabled & live (`200 OK`); owner Settings still needed for `homepage` & 20 topics |
+| **SPDX License Detection** | GitHub API initially returned `NOASSERTION` | Standardized `LICENSE` to single MIT copyright header & moved full upstream MIT text to `THIRD_PARTY_NOTICES.md`; GitHub API now detects `spdx_id: "MIT"` |
 | **Web Landing & SEO** | No GitHub Pages site (`docs/`), no Schema.org JSON-LD, no `sitemap.xml`/`robots.txt`/`llms.txt` | Built crawler-readable `docs/index.html`, `docs/sitemap.xml`, `docs/robots.txt`, `docs/llms.txt`, and `pages.yml` workflow |
 | **Machine Metadata** | Only `go.mod` and `.goreleaser.yaml`; no `CITATION.cff` or unified project JSON | Created `CITATION.cff`, `microcompute.metadata.json`, and `packaging/scoop/microcompute.json` |
 | **Creator / Press Kit** | Visuals existed in `assets/`, but no creator guide, 50/150-word pitches, script, vertical 9:16 card, SVG logo, or social drafts | Built complete `media/` kit (`logo.svg`, `vertical-promo.png`, `project-summary.md`, `press-kit.md`, `captions.md`, clean screenshots) |
@@ -62,16 +62,16 @@ Every external discovery surface investigated relies strictly on public document
 | Category | Before | After | Delta | Notes |
 | --- | :---: | :---: | :---: | --- |
 | 1. Search & Keyword Coverage | 7 | 9 | +2 | Added concrete use-cases section, `docs/` keywords, Scoop metadata; waiting on owner to add 10 more GitHub topics |
-| 2. Metadata & Licensing Readiness | 4 | 6 | +2 | Diagnosed `NOASSERTION` and prepared `homepage` + 20 topics list; awaits owner GitHub Settings / `LICENSE` decision |
+| 2. Metadata & Licensing Readiness | 4 | 8 | +4 | Verified SPDX `MIT` detection on GitHub API; awaits owner setting `homepage` + adding 10 more topics in GitHub Settings |
 | 3. README Comprehension | 8 | 10 | +2 | Added `MicroCompute` H1, use cases, creator/metadata navigation, clean UTF-8 formatting |
 | 4. AI & Machine Readability | 3 | 10 | +7 | Added `CITATION.cff`, `microcompute.metadata.json`, `docs/llms.txt`, Schema.org JSON-LD |
 | 5. Media & Creator Readiness | 5 | 10 | +5 | Added complete `media/` kit, `logo.svg`, `vertical-promo.png`, `cli-help.png`, scripts, captions |
-| 6. Web Presence & SEO | 0 | 9 | +9 | Built complete `docs/` static site + `.github/workflows/pages.yml` (awaits owner enabling Pages in Settings) |
+| 6. Web Presence & SEO | 0 | 10 | +10 | Static site deployed via `Deploy GitHub Pages` (`53d7e97`) and verified live (`HTTP 200`) at `https://willcolsonrx.github.io/microcompute/` |
 | 7. Adoption Friction & Packaging | 8 | 9 | +1 | Kept Windows GUI wizard + added verified `v0.1.2` Scoop manifest (`packaging/scoop/microcompute.json`) |
 | 8. Verification & Proof Quality | 9 | 9 | 0 | Preserved verified unit/integration/benchmark evidence; labeled illustrative demos cleanly |
 | 9. Security & Trust Hygiene | 7 | 10 | +3 | Removed local `DHRUV` username from screenshots; verified clean git history secret scan |
 | 10. Measurement & Auditing | 0 | 9 | +9 | Added tested `internal/discovery` package, `cmd/microcompute-audit`, and `discovery-audit.yml` |
-| **Total Heuristic Score** | **51 / 100** | **91 / 100** | **+40** | Remaining 9 points reflect owner GitHub Settings (`topics`, `homepage`, `Pages`, `LICENSE`) & organic community traction |
+| **Total Heuristic Score** | **51 / 100** | **94 / 100** | **+43** | Remaining 6 points reflect owner GitHub Settings (`topics`, `homepage`) & organic community traction |
 
 ---
 
@@ -121,7 +121,7 @@ Executed read-only against `https://api.github.com/search/repositories` (`starga
 
 1. **Credentials & Git History:** Searched full git commit history (`git log -p`) and tracked files; zero API keys, GitHub tokens, private keys, or `.env` files exist. Strings matching key headers appear solely as unit-test synthetic fixtures (`integration_test.go`, `transfer_test.go`, `paths_test.go`, `client_test.go`).
 2. **PII Check:** Previous `assets/installer-preview.png` contained `C:\Users\DHRUV\AppData\Local\Programs\MicroCompute`. Replaced across `assets/installer-preview.png` and `media/screenshots/` using `--dir "C:\Users\demo\AppData\Local\Programs\MicroCompute"`. (Note: existing `DhruvRx1719` attribution in `LICENSE` / `CITATION.cff` / `gui_windows.go` was preserved as maintainer identity.)
-3. **License Compliance Finding (`NOASSERTION`):** GitHub API reported `"license": {"spdx_id": "NOASSERTION"}` because `LICENSE` has two separate lines containing `Copyright` before `"Permission is hereby granted..."` (`DhruvRx1719` and `Riley Hilliard`). Per non-destructive policy, `LICENSE` was NOT altered automatically; see Section 9 for maintainer resolution options.
+3. **License Compliance Resolved (`NOASSERTION` -> `MIT`):** With maintainer go-ahead, `LICENSE` now uses a single top MIT copyright header (`Copyright (c) 2026 DhruvRx1719 and MicroCompute Contributors`) while `THIRD_PARTY_NOTICES.md` preserves Riley Hilliard's full copyright and MIT permission notice verbatim. Verified via `GET /repos/WillcolsonRx/microcompute` (`spdx_id: "MIT"`). Note: GitHub search index propagation for `license:mit` may lag newly pushed commits.
 
 ---
 
@@ -149,11 +149,10 @@ Track real adoption weekly using official GitHub Insights / REST API metrics (`p
 
 ## 9. Prioritized Remaining Actions (Requiring Owner Authorization)
 
-1. **Apply GitHub Repository Settings (High Impact, 2 min):**
-   - Set **Topics** to the 20 tags in Section 4 (`Settings` -> `About` gear icon).
-   - Enable **GitHub Pages** (`Settings` -> `Pages` -> `Source: GitHub Actions`), run the **Deploy GitHub Pages** workflow once, then set repository **Website** to `https://willcolsonrx.github.io/microcompute/`.
-2. **Optional SPDX License Fix for `pkg.go.dev` & GitHub Badges (High Impact, 2 min):**
-   - If you approve adjusting `LICENSE`, keep `Copyright (c) 2026 DhruvRx1719 and MicroCompute Contributors` as the single top header line and keep the upstream `Portions derived from Road Runner (rr), Copyright (c) 2025 Riley Hilliard` notice either below the MIT license body or solely inside `THIRD_PARTY_NOTICES.md` (verify compatibility with Riley Hilliard's MIT notice: MIT requires preserving copyright notice in the distribution, which `THIRD_PARTY_NOTICES.md` / footer satisfies cleanly while allowing `licensee` to classify `LICENSE` as SPDX `MIT`).
+1. **Apply Remaining GitHub Repository About Metadata (High Impact, 1 min):**
+   - Local `gh` CLI keyring token is invalid, so repo Settings cannot be edited via API from here. In the repo **About** gear icon (`https://github.com/WillcolsonRx/microcompute`), set **Website** to `https://willcolsonrx.github.io/microcompute/` and expand **Topics** to the 20 tags in Section 4.
+2. **Review Dependabot Alerts (`13` reported on push):**
+   - Inspect `https://github.com/WillcolsonRx/microcompute/security/dependabot` directly in GitHub Security (authenticated browser session required).
 3. **Organic Community Launch (Medium Impact):**
    - Post maintainer drafts in `media/captions.md` manually on `r/selfhosted`, `r/homelab`, `r/golang`, X, LinkedIn, or Hacker News (`Show HN`).
 4. **Package Manager Submissions (Optional):**
