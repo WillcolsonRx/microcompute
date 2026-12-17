@@ -305,6 +305,8 @@ microcompute --json plan -- echo hello
 
 ## Measured Benchmarks
 
+**Real FFmpeg job on one Linux cloud machine:** direct FFmpeg median **2,323.1 ms** vs. **2,351.5 ms** through MicroCompute (11 timed pairs, byte-identical outputs). This measures local overhead, not remote speedup. [Method and raw data](BENCHMARKS.md#real-job-ffmpeg-transcode-on-one-linux-cloud-machine).
+
 Observed on `11th Gen Intel Core i5-1155G7 @ 2.50GHz` (`windows/amd64`, `go1.27.4`, `CGO_ENABLED=0`) and an in-process localhost SSH+SFTP test endpoint:
 
 | Metric | Observed Measurement |

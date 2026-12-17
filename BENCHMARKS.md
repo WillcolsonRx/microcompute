@@ -1,6 +1,31 @@
 # MicroCompute Benchmarks and Measurements
 
-All measurements below were directly observed on the development test environment. No multi-machine physical LAN/WAN numbers are fabricated; remote SSH/SFTP timings were measured against an in-process Go SSH + SFTP server over `127.0.0.1` loopback.
+## Real job: FFmpeg transcode on one Linux cloud machine
+
+**Result:** Direct FFmpeg took a median of **2,323.1 ms**; the same job through MicroCompute took **2,351.5 ms**. The median within-pair difference was **+9.4 ms** (+0.5% as the median of the per-pair percentages). This measures local wrapping overhead, not whether a second machine would be faster.
+
+| Invocation | Median wall time | Min–max wall time | Runs |
+| --- | ---: | ---: | ---: |
+| FFmpeg directly | 2,323.1 ms | 1,993.2–2,672.8 ms | 11 |
+| `microcompute --json run` | 2,351.5 ms | 2,011.7–3,079.0 ms | 11 |
+
+- **Date and environment:** 2026-12-17. One Linux x86-64 cloud environment (Debian 13, kernel 6.18.64); AMD EPYC 7763 CPU model exposed to the guest, 9 logical CPUs visible, 9.7 GiB reported memory. Go 1.27.5, Python 3.12.16, and FFmpeg 7.1.6 with libx264. MicroCompute built from [`b2b18b4`](https://github.com/WillcolsonRx/microcompute/commit/b2b18b471181f8f2dcecb042fd50bcb7690582af).
+- **Workload:** Generate an 8-second, 24 fps, 1280×720 synthetic H.264 clip once; then transcode its video to 854×480 with libx264, medium preset, CRF 23, and two encoder threads. The input was 2,373,755 bytes; each output was 716,388 bytes. Direct and wrapped runs used the same FFmpeg command and all 22 measured outputs matched byte-for-byte by SHA-256.
+- **Timing:** Wall time from subprocess launch to exit using Python's monotonic clock. Two warm-up pairs excluded, then 11 sequential pairs with invocation order alternating. Fixture generation, deletion of a prior output, and checksum verification were outside the timer. The wrapped run used a temporary config with no remote devices; all runs confirmed local placement with zero transfer and no fallback. The timed path includes MicroCompute startup and reporting.
+- **Limits:** One guest and one clip; host contention was not controlled. Paired differences ranged from -222.6 to +957.3 ms, so do not treat the median as a precise general overhead bound. These are not physical-network, cold-start, or remote-offload measurements. The older Windows and loopback results below are separate and not directly comparable.
+
+**Reproduce** with Go, Python 3.11+ and FFmpeg with libx264 from a source checkout:
+
+```sh
+go build -o ./microcompute-bench ./cmd/microcompute
+python3 benchmarks/ffmpeg_local.py ./microcompute-bench --pairs 11 > ffmpeg-local.csv
+```
+
+[Reproduction script](benchmarks/ffmpeg_local.py) · [Raw measurements](benchmarks/ffmpeg-local-linux-2026-12-17.csv).
+
+## Earlier Windows and loopback measurements
+
+The following measurements were made on the Windows development environment. SSH/SFTP tests used an in-process endpoint on `127.0.0.1`, not separate physical machines.
 
 ## Test Environment
 
