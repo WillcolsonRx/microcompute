@@ -14,7 +14,8 @@
 
 <p>
   <a href="https://github.com/WillcolsonRx/microcompute/releases/latest">Download</a> &bull;
-  <a href="#30-second-demo">30-second demo</a> &bull;
+  <a href="#try-it-without-ssh">Run the demo</a> &bull;
+  <a href="#30-second-demo">Watch the demo</a> &bull;
   <a href="#quick-start">Quick Start</a> &bull;
   <a href="#real-world-use-cases">Use Cases</a> &bull;
   <a href="#windows-gui-setup-wizard">Windows Installer</a> &bull;
@@ -58,6 +59,16 @@ Install one binary on the machine you launch from. Remote machines need SSH/SFTP
 </div>
 
 ---
+
+## Try it without SSH
+
+With Go installed, run the demo from anywhere. No clone, SSH setup, or second computer is needed:
+
+```sh
+go run github.com/WillcolsonRx/microcompute/cmd/microcompute@main demo
+```
+
+From a source checkout, use `go run ./cmd/microcompute demo`. The demo runs the real scheduler with simulated inputs: a small transfer on a fast LAN picks the desktop, and a large transfer on a slow link stays local. The printed times are estimates for those examples, not benchmarks. The demo doesn't probe devices, change configuration, or execute a workload.
 
 ## 30-Second Demo
 

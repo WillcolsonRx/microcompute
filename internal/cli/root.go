@@ -45,6 +45,7 @@ trusted remote devices based on capability, load, network, and transfer cost.`,
 
 	root.AddCommand(
 		newVersionCmd(),
+		newDemoCmd(),
 		newInitCmd(),
 		newDeviceCmd(),
 		newDevicesCmd(),
