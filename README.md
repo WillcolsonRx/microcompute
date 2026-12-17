@@ -10,10 +10,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
 <h1>MicroCompute</h1>
-<h3>Borrow computing power from your own devices.<br/>MicroCompute intelligently decides where your workload should run.</h3>
+<h3>Run jobs on your faster machine, but only when the transfer is worth it.</h3>
 
 <p>
-  <a href="#30-second-demo">Demo</a> &bull;
+  <a href="https://github.com/WillcolsonRx/microcompute/releases/latest">Download</a> &bull;
+  <a href="#30-second-demo">30-second demo</a> &bull;
   <a href="#quick-start">Quick Start</a> &bull;
   <a href="#real-world-use-cases">Use Cases</a> &bull;
   <a href="#windows-gui-setup-wizard">Windows Installer</a> &bull;
@@ -27,16 +28,16 @@
 
 ---
 
-**MicroCompute** is a single-binary (~7.22 MB), agentless Go CLI that lets developers, researchers, and homelab owners pool CPU, RAM, and GPU capacity across their own trusted computers over standard SSH and SFTP — **without Docker, Kubernetes, databases, or remote background daemons**.
+**MicroCompute** is a Go CLI that decides whether a build, test suite, or video encode will finish sooner on your machine or on another computer you own. It compares local runtime with the full remote cost: connecting, uploading inputs, waiting in the queue, running the job, and downloading outputs. If staying local looks faster, it stays local and tells you why.
 
-Unlike ordinary remote SSH runners that blindly pick the first available host, MicroCompute estimates **connection setup + input transfer + queue delay + remote execution + output transfer** against local completion time and deliberately keeps execution **local** whenever network overhead outweighs remote compute speedups.
+Install one binary on the machine you launch from. Remote machines need SSH/SFTP and the tools your job uses, but no MicroCompute daemon, Docker, or Kubernetes.
 
 <div align="center">
   <table>
     <tr>
       <td width="50%" valign="top">
         <h4>&#9889; Transfer-Cost-Aware Scheduler</h4>
-        Models <code>Connect + Input Xfer + Queue + Exec + Output Xfer</code> against local completion so slow links never trick you into offloading.
+        Models <code>Connect + Input Xfer + Queue + Exec + Output Xfer</code> against estimated local completion before deciding where to run.
       </td>
       <td width="50%" valign="top">
         <h4>&#128230; Declared I/O Only (Pure-Go SFTP)</h4>
@@ -63,8 +64,12 @@ Unlike ordinary remote SSH runners that blindly pick the first available host, M
 Watch MicroCompute automatically **offload to `desktop`** when remote compute wins, and **stay `local`** when transfer overhead dominates (modeled after [examples/demo.ps1](examples/demo.ps1) and [examples/demo.sh](examples/demo.sh)):
 
 <p align="center">
-  <img src="assets/demo.gif" alt="MicroCompute animated CLI demo showing intelligent remote offloading vs local counterexample" width="880"/>
+  <img src="assets/demo.gif" alt="MicroCompute chooses a faster desktop for one job and runs another locally when file transfers would erase the speedup" width="880"/>
 </p>
+
+**Try both outcomes.** From a source checkout, run `go test -v -run TestReproduciblePlacementScenarios ./internal/orchestrator`. The integration test checks that the scheduler offloads when the desktop wins and stays local when modeled transfer costs erase the speedup. These are controlled test scenarios, not physical-network benchmarks. See [the test setup and measurements](BENCHMARKS.md#placement-proof-scenarios-testreproducibleplacementscenarios).
+
+Testing on two machines? [Open an issue](https://github.com/WillcolsonRx/microcompute/issues/new/choose) if a placement decision surprises you. Include the workload type, approximate input size, and a redacted `plan --explain` summary. Leave out hostnames, paths, and credentials.
 
 ---
 
