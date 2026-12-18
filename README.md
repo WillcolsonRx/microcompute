@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/WillcolsonRx/microcompute/releases/latest">Download</a> &bull;
-  <a href="#try-it-without-ssh">Run the demo</a> &bull;
+  <a href="#try-it-without-ssh">Try the demo first</a> &bull;
   <a href="#30-second-demo">Watch the demo</a> &bull;
   <a href="#quick-start">Quick Start</a> &bull;
   <a href="#real-world-use-cases">Use Cases</a> &bull;
@@ -32,6 +32,18 @@
 **MicroCompute** is a Go CLI that decides whether a build, test suite, or video encode will finish sooner on your machine or on another computer you own. It compares local runtime with the full remote cost: connecting, uploading inputs, waiting in the queue, running the job, and downloading outputs. If staying local looks faster, it stays local and tells you why.
 
 Install one binary on the machine you launch from. Remote machines need SSH/SFTP and the tools your job uses, but no MicroCompute daemon, Docker, or Kubernetes.
+
+## Try it without SSH
+
+With Go installed, run this from any directory:
+
+```sh
+go run github.com/WillcolsonRx/microcompute/cmd/microcompute@main demo
+```
+
+No clone, configuration, or second machine needed. The demo runs the scheduler with simulated inputs: a small transfer on a fast LAN picks the desktop; a large transfer on a slow link stays local. It does not execute a workload. This command uses the development branch; the current **v0.1.3** download does not include `demo`.
+
+**Want real measurements?** On one Linux machine, 11 paired FFmpeg transcodes produced byte-identical output across all 22 runs. The median paired difference with MicroCompute was **+9.4 ms**, with substantial run-to-run variation. This measures local overhead, not remote speedup. [See the method and raw results](BENCHMARKS.md#real-job-ffmpeg-transcode-on-one-linux-cloud-machine).
 
 <div align="center">
   <table>
@@ -59,16 +71,6 @@ Install one binary on the machine you launch from. Remote machines need SSH/SFTP
 </div>
 
 ---
-
-## Try it without SSH
-
-With Go installed, run the demo from anywhere. No clone, SSH setup, or second computer is needed:
-
-```sh
-go run github.com/WillcolsonRx/microcompute/cmd/microcompute@main demo
-```
-
-From a source checkout, use `go run ./cmd/microcompute demo`. The demo runs the real scheduler with simulated inputs: a small transfer on a fast LAN picks the desktop, and a large transfer on a slow link stays local. The printed times are estimates for those examples, not benchmarks. The demo doesn't probe devices, change configuration, or execute a workload.
 
 ## 30-Second Demo
 
